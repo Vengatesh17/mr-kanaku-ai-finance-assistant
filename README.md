@@ -1,16 +1,38 @@
-# React + Vite
+# MR Kanaku Finance
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+MR Kanaku is a React and Vite personal finance app with an Express backend. The app includes dashboards, transactions, budgets, savings goals, an AI advisor, and an Indian stock watchlist with quote and price-history views.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies in the project root and in `backend/`, then start the two development servers in separate terminals:
 
-## React Compiler
+```sh
+npm run dev
+npm run server
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The frontend runs at `http://localhost:5173`; the backend runs at `http://localhost:5000`.
 
-## Expanding the ESLint configuration
+## Stock market data
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Stock search, quotes, and historical prices use the Twelve Data API. Create an API key, copy `backend/.env.example` to `backend/.env`, and set:
+
+```env
+TWELVE_DATA_API_KEY=your_api_key
+```
+
+Restart the backend after adding the key. The key stays in the backend and is not sent to the browser. Data availability and delay depend on the provider account and exchange. See the [Twelve Data API documentation](https://twelvedata.com/docs).
+
+## Other configuration
+
+- `GEMINI_API_KEY` enables AI advisor responses.
+- `MONGODB_URI` configures MongoDB. The current finance records and stock watchlist are stored in browser `localStorage`.
+- `VITE_API_URL` can override the frontend API base URL; the default is `http://localhost:5000/api`.
+
+## Scripts
+
+- `npm run dev` — run the Vite development server
+- `npm run server` — run the backend in watch mode
+- `npm run build` — build the frontend
+- `npm run lint` — lint frontend code
+- `npm run build --prefix backend` — compile the backend
