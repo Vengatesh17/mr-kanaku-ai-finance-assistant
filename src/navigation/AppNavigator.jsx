@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import IntroScreen from '../screens/IntroScreen';
 import Login from '../screens/Login';
 import Register from '../screens/Register';
@@ -15,15 +15,11 @@ import Reports from '../screens/Reports';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 import bgImage from '../assets/bg-mr-kanaku.png';
-import reportsBgImage from '../assets/reports-bg.jpg';
 
 export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
-  const location = useLocation();
-  const isReportsPage = location.pathname === '/reports';
-
   return (
     <div className="app-layout-wrapper" style={{ position: 'relative', minHeight: '100vh', width: '100%' }}>
-      {/* Global Fixed Background with Dynamic Route Support */}
+      {/* Global Fixed Background */}
       <div
         className="global-fixed-bg"
         style={{
@@ -34,9 +30,7 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
           bottom: 0,
           width: '100vw',
           height: '100vh',
-          backgroundImage: isReportsPage
-            ? `radial-gradient(ellipse at center, rgba(6, 8, 10, 0.05) 0%, rgba(6, 8, 10, 0.35) 100%), url(${reportsBgImage})`
-            : `linear-gradient(to bottom, rgba(6, 8, 10, 0.18) 0%, rgba(6, 8, 10, 0.26) 50%, rgba(6, 8, 10, 0.38) 100%), radial-gradient(ellipse at 70% 35%, rgba(0, 0, 0, 0.04) 0%, rgba(6, 8, 10, 0.35) 85%), url(${bgImage})`,
+          backgroundImage: `linear-gradient(to bottom, rgba(6, 8, 10, 0.18) 0%, rgba(6, 8, 10, 0.26) 50%, rgba(6, 8, 10, 0.38) 100%), radial-gradient(ellipse at 70% 35%, rgba(0, 0, 0, 0.04) 0%, rgba(6, 8, 10, 0.35) 85%), url(${bgImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center center',
           backgroundRepeat: 'no-repeat',
