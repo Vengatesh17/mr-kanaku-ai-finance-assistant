@@ -166,7 +166,7 @@ export default function Login({ onLogin }) {
       padding: '24px 16px',
       position: 'relative',
       boxSizing: 'border-box',
-      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     }}>
       {/* Top Brand Logo */}
       <div style={{ textAlign: 'center', marginBottom: '22px' }}>
@@ -187,7 +187,7 @@ export default function Login({ onLogin }) {
             fontWeight: 900,
             fontStyle: 'italic'
           }}>MR</span>
-          <span style={{ color: '#FFFFFF', fontWeight: 800 }}>Kanaku</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: 800 }}>Kanaku</span>
         </div>
       </div>
 
@@ -195,15 +195,15 @@ export default function Login({ onLogin }) {
       <div style={{
         width: '100%',
         maxWidth: '400px',
-        backgroundColor: 'rgba(14, 14, 18, 0.78)',
+        backgroundColor: 'var(--bg-card-subtle)',
         backdropFilter: 'blur(28px) saturate(180%)',
         WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
         borderTop: '1px solid rgba(223, 167, 82, 0.28)',
         borderRadius: '32px',
         padding: '32px 28px 36px',
         position: 'relative',
-        boxShadow: '0 30px 70px rgba(0, 0, 0, 0.9), 0 0 45px rgba(223, 167, 82, 0.06)',
+        boxShadow: 'var(--shadow-card)',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column'
@@ -218,12 +218,12 @@ export default function Login({ onLogin }) {
             width: '40px',
             height: '40px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(255, 255, 255, 0.04)',
+            backgroundColor: 'var(--bg-muted)',
             border: '1px solid rgba(223, 167, 82, 0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#DFA752',
+            color: 'var(--gold-text)',
             cursor: 'pointer',
             transition: 'all 0.2s ease',
             marginBottom: '20px',
@@ -235,7 +235,7 @@ export default function Login({ onLogin }) {
             e.currentTarget.style.transform = 'translateX(-2px)';
           }}
           onMouseOut={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.04)';
+            e.currentTarget.style.backgroundColor = 'var(--border-color)';
             e.currentTarget.style.borderColor = 'rgba(223, 167, 82, 0.35)';
             e.currentTarget.style.transform = 'translateX(0)';
           }}
@@ -252,7 +252,7 @@ export default function Login({ onLogin }) {
             letterSpacing: '-0.02em',
             margin: 0
           }}>
-            <span style={{ color: '#FFFFFF' }}>Welcome </span>
+            <span style={{ color: 'var(--text-primary)' }}>Welcome </span>
             <span style={{
               background: 'linear-gradient(135deg, #F5C065 0%, #D8982D 100%)',
               WebkitBackgroundClip: 'text',
@@ -296,14 +296,14 @@ export default function Login({ onLogin }) {
         <form onSubmit={handleSubmit}>
           {/* Email Field */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#C7C7CF' }} htmlFor="login-email">
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="login-email">
               Email
             </label>
             <div style={{
               width: '100%',
               height: '52px',
-              backgroundColor: 'rgba(22, 22, 27, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -317,7 +317,7 @@ export default function Login({ onLogin }) {
               e.currentTarget.style.boxShadow = '0 0 14px rgba(229, 169, 60, 0.22)';
             }}
             onBlurCapture={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.boxShadow = 'none';
             }}>
               <Mail size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
@@ -334,7 +334,7 @@ export default function Login({ onLogin }) {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.92rem',
                   fontFamily: 'inherit',
                   padding: 0
@@ -345,14 +345,14 @@ export default function Login({ onLogin }) {
 
           {/* Password Field */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#C7C7CF' }} htmlFor="login-password">
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="login-password">
               Password
             </label>
             <div style={{
               width: '100%',
               height: '52px',
-              backgroundColor: 'rgba(22, 22, 27, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -366,7 +366,7 @@ export default function Login({ onLogin }) {
               e.currentTarget.style.boxShadow = '0 0 14px rgba(229, 169, 60, 0.22)';
             }}
             onBlurCapture={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.boxShadow = 'none';
             }}>
               <Lock size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
@@ -383,7 +383,7 @@ export default function Login({ onLogin }) {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.92rem',
                   fontFamily: 'inherit',
                   padding: 0
@@ -396,7 +396,7 @@ export default function Login({ onLogin }) {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#7E7E88',
+                  color: 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -404,7 +404,7 @@ export default function Login({ onLogin }) {
                   padding: '4px',
                   transition: 'color 0.2s ease'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.color = '#FFFFFF'}
+                onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
                 onMouseOut={(e) => e.currentTarget.style.color = '#7E7E88'}
               >
                 {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -428,14 +428,14 @@ export default function Login({ onLogin }) {
                 cursor: 'pointer',
                 userSelect: 'none',
                 fontSize: '0.86rem',
-                color: '#8E8E98'
+                color: 'var(--text-secondary)'
               }}
             >
               <span style={{
                 width: '18px',
                 height: '18px',
                 borderRadius: '5px',
-                border: rememberMe ? '1.5px solid #DFA752' : '1.5px solid rgba(255, 255, 255, 0.15)',
+                border: rememberMe ? '1.5px solid #DFA752' : '1.5px solid var(--border-color)',
                 backgroundColor: rememberMe ? '#DFA752' : 'rgba(22, 22, 27, 0.8)',
                 display: 'flex',
                 alignItems: 'center',
@@ -453,7 +453,7 @@ export default function Login({ onLogin }) {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#DFA752',
+                color: 'var(--gold-text)',
                 fontSize: '0.86rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -475,10 +475,10 @@ export default function Login({ onLogin }) {
               width: '100%',
               height: '52px',
               background: isLocked
-                ? 'rgba(255, 255, 255, 0.08)'
+                ? 'var(--border-color)'
                 : 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
               color: isLocked ? '#9CA3AF' : '#0F0F12',
-              border: isLocked ? '1px solid rgba(255, 255, 255, 0.12)' : 'none',
+              border: isLocked ? '1px solid var(--border-color)' : 'none',
               borderRadius: '14px',
               fontSize: '0.98rem',
               fontWeight: 700,
@@ -526,13 +526,13 @@ export default function Login({ onLogin }) {
           display: 'flex',
           alignItems: 'center',
           textAlign: 'center',
-          color: '#7E7E88',
+          color: 'var(--text-muted)',
           fontSize: '0.82rem',
           margin: '22px 0'
         }}>
-          <div style={{ flex: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)', marginRight: '14px' }} />
+          <div style={{ flex: 1, borderBottom: '1px solid var(--border-color)', marginRight: '14px' }} />
           <span>or</span>
-          <div style={{ flex: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)', marginLeft: '14px' }} />
+          <div style={{ flex: 1, borderBottom: '1px solid var(--border-color)', marginLeft: '14px' }} />
         </div>
 
         {/* Social Login Buttons: Google & Apple */}
@@ -545,8 +545,8 @@ export default function Login({ onLogin }) {
             style={{
               flex: 1,
               height: '48px',
-              backgroundColor: 'rgba(22, 22, 27, 0.72)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -559,7 +559,7 @@ export default function Login({ onLogin }) {
               e.currentTarget.style.backgroundColor = 'rgba(30, 30, 36, 0.85)';
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.backgroundColor = 'rgba(22, 22, 27, 0.72)';
             }}
           >
@@ -579,8 +579,8 @@ export default function Login({ onLogin }) {
             style={{
               flex: 1,
               height: '48px',
-              backgroundColor: 'rgba(22, 22, 27, 0.72)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -593,7 +593,7 @@ export default function Login({ onLogin }) {
               e.currentTarget.style.backgroundColor = 'rgba(30, 30, 36, 0.85)';
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.backgroundColor = 'rgba(22, 22, 27, 0.72)';
             }}
           >
@@ -605,12 +605,12 @@ export default function Login({ onLogin }) {
 
         {/* Bottom Switch Link */}
         <div style={{ textAlign: 'center' }}>
-          <p style={{ margin: 0, fontSize: '0.86rem', color: '#8E8E98' }}>
+          <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
             Don't have an account?{' '}
             <Link 
               to="/register" 
               style={{ 
-                color: '#DFA752', 
+                color: 'var(--gold-text)', 
                 fontWeight: 600, 
                 textDecoration: 'none',
                 transition: 'color 0.2s ease'
@@ -644,12 +644,12 @@ export default function Login({ onLogin }) {
           <div style={{
             width: '100%',
             maxWidth: '380px',
-            backgroundColor: 'rgba(16, 16, 20, 0.95)',
+            backgroundColor: 'var(--bg-card-subtle)',
             border: '1px solid rgba(223, 167, 82, 0.3)',
             borderRadius: '24px',
             padding: '28px 24px',
             position: 'relative',
-            boxShadow: '0 25px 50px rgba(0, 0, 0, 0.9)',
+            boxShadow: 'var(--shadow-card)',
             boxSizing: 'border-box',
             textAlign: 'left'
           }}>
@@ -663,7 +663,7 @@ export default function Login({ onLogin }) {
                 right: '16px',
                 background: 'transparent',
                 border: 'none',
-                color: '#8E8E98',
+                color: 'var(--text-secondary)',
                 cursor: 'pointer',
                 padding: '4px'
               }}
@@ -671,10 +671,10 @@ export default function Login({ onLogin }) {
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#FFFFFF', margin: '0 0 8px 0' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
               Reset Password
             </h3>
-            <p style={{ fontSize: '0.86rem', color: '#8E8E98', margin: '0 0 20px 0', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: '0 0 20px 0', lineHeight: 1.4 }}>
               Enter your email to receive a secure recovery link.
             </p>
 
@@ -684,7 +684,7 @@ export default function Login({ onLogin }) {
                 borderRadius: '12px',
                 backgroundColor: 'rgba(34, 197, 94, 0.12)',
                 border: '1px solid rgba(34, 197, 94, 0.3)',
-                color: '#4ADE80',
+                color: 'var(--income)',
                 fontSize: '0.88rem',
                 textAlign: 'center'
               }}>
@@ -695,8 +695,8 @@ export default function Login({ onLogin }) {
                 <div style={{
                   width: '100%',
                   height: '48px',
-                  backgroundColor: 'rgba(24, 24, 30, 0.8)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  backgroundColor: 'var(--bg-card-subtle)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: '12px',
                   display: 'flex',
                   alignItems: 'center',
@@ -716,7 +716,7 @@ export default function Login({ onLogin }) {
                       background: 'transparent',
                       border: 'none',
                       outline: 'none',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '0.9rem'
                     }}
                   />
@@ -728,7 +728,7 @@ export default function Login({ onLogin }) {
                     width: '100%',
                     height: '46px',
                     background: 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
-                    color: '#0F0F12',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '12px',
                     fontSize: '0.92rem',

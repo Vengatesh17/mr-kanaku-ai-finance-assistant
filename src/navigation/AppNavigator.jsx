@@ -12,6 +12,7 @@ import LoanGuide from '../screens/LoanGuide';
 import BudgetPlanner from '../screens/BudgetPlanner';
 import Goals from '../screens/Goals';
 import Reports from '../screens/Reports';
+import Settings from '../screens/Settings';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 import bgImage from '../assets/bg-mr-kanaku.png';
@@ -22,14 +23,12 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
   const showAppShell = isAuthenticated && !isPublicRoute;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Close mobile sidebar drawer automatically when navigating
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Prevent background scrolling while mobile drawer is open
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -38,31 +37,16 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="app-layout-wrapper" style={{ position: 'relative', minHeight: '100vh', width: '100%' }}>
-      {/* Global Fixed Background */}
-      <div
-        className="global-fixed-bg"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          width: '100vw',
-          height: '100vh',
-          backgroundImage: `linear-gradient(to bottom, rgba(6, 8, 10, 0.18) 0%, rgba(6, 8, 10, 0.26) 50%, rgba(6, 8, 10, 0.38) 100%), radial-gradient(ellipse at 70% 35%, rgba(0, 0, 0, 0.04) 0%, rgba(6, 8, 10, 0.35) 85%), url(${bgImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center center',
-          backgroundRepeat: 'no-repeat',
-          zIndex: 0,
-          pointerEvents: 'none',
-          transform: 'translate3d(0, 0, 0)',
-          willChange: 'transform',
-          transition: 'background-image 0.3s ease'
-        }}
-      />
+    <div className="app-layout-wrapper app-shell-root">
+      {/* Subtle Background Layer (5–6% texture opacity over theme background) */}
+      <div className="global-fixed-bg" aria-hidden="true">
+        <div
+          className="global-fixed-bg-img"
+          style={{ backgroundImage: `url(${bgImage})` }}
+        />
+      </div>
 
-      {/* Fixed Full-Height Left Sidebar (Desktop) & Slide-Out Drawer (Mobile) */}
+      {/* Fixed Left Sidebar (Desktop) & Slide-Out Drawer (Mobile) */}
       {showAppShell && (
         <Sidebar
           isMobileOpen={mobileMenuOpen}
@@ -70,15 +54,16 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
         />
       )}
 
-      {/* Main Content Area with left margin offsetting the fixed sidebar */}
+      {/* Main Content Area */}
       <div
-        className={showAppShell ? "app-main-content-wrapper" : "flex flex-col flex-1 min-w-0 w-full"}
+        className={showAppShell ? 'app-main-content-wrapper' : 'flex flex-col'}
         style={{
           display: 'flex',
           flexDirection: 'column',
           minWidth: 0,
           minHeight: '100vh',
           flex: 1,
+          width: showAppShell ? undefined : '100%',
           position: 'relative',
           zIndex: 1,
           background: 'transparent'
@@ -161,7 +146,7 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
             />
             <Route
               path="/settings"
-              element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />}
+              element={isAuthenticated ? <Settings /> : <Navigate to="/login" />}
             />
             <Route
               path="/profile"

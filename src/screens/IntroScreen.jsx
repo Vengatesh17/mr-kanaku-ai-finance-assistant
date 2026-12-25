@@ -52,15 +52,15 @@ export default function IntroScreen() {
       padding: '24px 16px',
       position: 'relative',
       boxSizing: 'border-box',
-      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     }}>
       {/* Mobile-Frame Centered Card */}
       <div style={{
         width: '100%',
         maxWidth: '390px',
         minHeight: '660px',
-        backgroundColor: '#121217',
-        border: '1px solid rgba(255, 255, 255, 0.07)',
+        backgroundColor: 'var(--bg-card)',
+        border: '1px solid var(--border-color)',
         borderRadius: '40px',
         padding: '34px 26px 36px',
         position: 'relative',
@@ -189,8 +189,8 @@ export default function IntroScreen() {
             letterSpacing: '-0.02em',
             margin: '0 0 10px 0'
           }}>
-            <span style={{ color: '#FFFFFF', display: 'block' }}>{current.titlePart1}</span>
-            <span style={{ color: '#DFA752', display: 'block' }}>{current.titlePart2}</span>
+            <span style={{ color: 'var(--text-primary)', display: 'block' }}>{current.titlePart1}</span>
+            <span style={{ color: 'var(--gold-text)', display: 'block' }}>{current.titlePart2}</span>
           </h1>
 
           <h2 style={{
@@ -205,7 +205,7 @@ export default function IntroScreen() {
 
           <p style={{
             fontSize: '13.5px',
-            color: '#8E8E98',
+            color: 'var(--text-secondary)',
             lineHeight: '1.5',
             margin: 0,
             maxWidth: '310px'
@@ -229,14 +229,14 @@ export default function IntroScreen() {
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#8E8E98',
+              color: 'var(--text-secondary)',
               fontSize: '14px',
               fontWeight: '500',
               cursor: 'pointer',
               padding: '6px 4px',
               transition: 'color 0.2s'
             }}
-            onMouseOver={(e) => e.currentTarget.style.color = '#FFFFFF'}
+            onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
             onMouseOut={(e) => e.currentTarget.style.color = '#8E8E98'}
           >
             Skip
@@ -276,7 +276,7 @@ export default function IntroScreen() {
             onClick={handleNext}
             style={{
               background: '#DFA752',
-              color: '#0B0B0F',
+              color: 'var(--gold-btn-text)',
               border: 'none',
               borderRadius: '14px',
               height: '46px',

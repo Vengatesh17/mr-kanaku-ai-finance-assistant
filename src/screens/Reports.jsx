@@ -43,6 +43,7 @@ import { reportService } from '../services/reportService';
 import { ALL_CATEGORIES, transactionService } from '../services/transactionService';
 import { formatCompactNumber, formatCurrency, formatDate } from '../utils/formatters';
 import { exportReportCsv, exportReportPdf } from '../utils/reportExport';
+import { useTheme } from '../context/ThemeContext';
 
 const FILTER_PRESETS = [
   { id: 'today', label: 'Today' },
@@ -71,11 +72,11 @@ function ChartTooltip({ active, payload, label }) {
   return (
     <div
       style={{
-        background: 'rgba(11, 14, 20, 0.96)',
-        border: '1px solid rgba(223, 167, 82, 0.4)',
+        background: 'var(--chart-tooltip-bg)',
+        border: '1px solid var(--gold-border)',
         borderRadius: '12px',
         padding: '10px 14px',
-        boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
+        boxShadow: 'var(--shadow-dropdown)',
         minWidth: '170px'
       }}
     >
@@ -84,9 +85,9 @@ function ChartTooltip({ active, payload, label }) {
           style={{
             fontSize: '0.78rem',
             fontWeight: 700,
-            color: '#F3BA63',
+            color: 'var(--gold-text)',
             marginBottom: '6px',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            borderBottom: '1px solid var(--border-color)',
             paddingBottom: '4px'
           }}
         >
@@ -110,18 +111,18 @@ function ChartTooltip({ active, payload, label }) {
                 fontSize: '0.8rem'
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#D1D5DB' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
                 <span
                   style={{
                     width: '8px',
                     height: '8px',
                     borderRadius: '50%',
-                    backgroundColor: entry.color || entry.payload?.color || '#DFA752'
+                    backgroundColor: entry.color || entry.payload?.color || 'var(--gold)'
                   }}
                 />
                 {entry.name}
               </span>
-              <strong className="font-numeric" style={{ color: '#FFFFFF' }}>
+              <strong className="font-numeric" style={{ color: 'var(--text-primary)' }}>
                 {valDisplay}
               </strong>
             </div>
@@ -140,11 +141,11 @@ function CategoryPieTooltip({ active, payload }) {
   return (
     <div
       style={{
-        background: 'rgba(11, 14, 20, 0.96)',
-        border: '1px solid rgba(223, 167, 82, 0.4)',
+        background: 'var(--chart-tooltip-bg)',
+        border: '1px solid var(--gold-border)',
         borderRadius: '12px',
         padding: '10px 14px',
-        boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)'
+        boxShadow: 'var(--shadow-dropdown)'
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
@@ -153,15 +154,15 @@ function CategoryPieTooltip({ active, payload }) {
             width: '10px',
             height: '10px',
             borderRadius: '50%',
-            backgroundColor: item.color || '#DFA752'
+            backgroundColor: item.color || 'var(--gold)'
           }}
         />
-        <strong style={{ color: '#FFFFFF', fontSize: '0.85rem' }}>{item.category}</strong>
+        <strong style={{ color: 'var(--text-primary)', fontSize: '0.85rem' }}>{item.category}</strong>
       </div>
-      <div className="font-numeric" style={{ color: '#F6C368', fontWeight: 700, fontSize: '0.92rem' }}>
+      <div className="font-numeric" style={{ color: 'var(--gold-text)', fontWeight: 700, fontSize: '0.92rem' }}>
         {formatCurrency(item.amount)}
       </div>
-      <div style={{ color: '#9CA3AF', fontSize: '0.75rem', marginTop: '2px' }}>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '2px' }}>
         {Number(item.percentage || 0).toFixed(1)}% of expenses • {item.count || 0} txns
       </div>
     </div>
@@ -169,6 +170,18 @@ function CategoryPieTooltip({ active, payload }) {
 }
 
 export default function Reports() {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
+  const chartColors = {
+    grid: isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.14)',
+    axis: isLight ? '#64748B' : '#94A3B8',
+    legend: isLight ? '#334155' : '#CBD5E1',
+    income: isLight ? '#15803D' : '#22C55E',
+    expense: isLight ? '#DC2626' : '#EF4444',
+    gold: '#D4AF37',
+    pieStroke: isLight ? '#FFFFFF' : '#151A23'
+  };
+
   const defaults = useMemo(() => getDefaultCustomDates(), []);
   const [preset, setPreset] = useState('this_month');
   const [draftStartDate, setDraftStartDate] = useState(defaults.start);
@@ -380,7 +393,7 @@ export default function Reports() {
                   placeItems: 'center',
                   background: 'rgba(223, 167, 82, 0.14)',
                   border: '1px solid rgba(223, 167, 82, 0.35)',
-                  color: '#F3BA63'
+                  color: 'var(--gold-text)'
                 }}
               >
                 <FileText size={21} />
@@ -391,18 +404,18 @@ export default function Reports() {
                     fontSize: '0.7rem',
                     fontWeight: 800,
                     letterSpacing: '0.14em',
-                    color: '#DFA752',
+                    color: 'var(--gold-text)',
                     textTransform: 'uppercase'
                   }}
                 >
                   MR Kanaku Analytics & Statements
                 </div>
-                <h1 style={{ margin: 0, fontSize: 'clamp(1.4rem, 2.2vw, 1.9rem)', color: '#FFFFFF' }}>
+                <h1 style={{ margin: 0, fontSize: 'clamp(1.4rem, 2.2vw, 1.9rem)', color: 'var(--text-primary)' }}>
                   Financial <span className="text-gradient">Reports</span>
                 </h1>
               </div>
             </div>
-            <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: '#9CA3AF' }}>
+            <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
               Live MongoDB financial summary, monthly trends, expense breakdowns, and exportable statements
               {activeDateRange?.startDate && activeDateRange?.endDate
                 ? ` • ${activeDateRange.label} (${activeDateRange.startDate} to ${activeDateRange.endDate})`
@@ -452,7 +465,7 @@ export default function Reports() {
               borderRadius: '10px',
               background: 'rgba(16, 185, 129, 0.14)',
               border: '1px solid rgba(16, 185, 129, 0.35)',
-              color: '#34D399',
+              color: 'var(--income)',
               fontSize: '0.82rem',
               fontWeight: 600,
               display: 'inline-flex',
@@ -470,13 +483,13 @@ export default function Reports() {
           style={{
             marginTop: '18px',
             paddingTop: '16px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.07)',
+            borderTop: '1px solid var(--border-color)',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#D1D5DB', fontSize: '0.82rem', fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>
             <Calendar size={15} color="#DFA752" />
             <span>Report Period Filter</span>
           </div>
@@ -504,12 +517,12 @@ export default function Reports() {
                 gap: '12px',
                 padding: '14px',
                 borderRadius: '12px',
-                background: 'rgba(6, 8, 10, 0.55)',
+                background: 'var(--bg-card-subtle)',
                 border: '1px solid rgba(223, 167, 82, 0.24)'
               }}
             >
               <div style={{ minWidth: '170px', flex: '0 1 200px' }}>
-                <label style={{ display: 'block', fontSize: '0.75rem', color: '#9CA3AF', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                   Start Date
                 </label>
                 <input
@@ -521,7 +534,7 @@ export default function Reports() {
               </div>
 
               <div style={{ minWidth: '170px', flex: '0 1 200px' }}>
-                <label style={{ display: 'block', fontSize: '0.75rem', color: '#9CA3AF', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                   End Date
                 </label>
                 <input
@@ -537,7 +550,7 @@ export default function Reports() {
               </button>
 
               {customError && (
-                <span style={{ color: '#FCA5A5', fontSize: '0.8rem', fontWeight: 600 }}>{customError}</span>
+                <span style={{ color: 'var(--expense)', fontSize: '0.8rem', fontWeight: 600 }}>{customError}</span>
               )}
             </form>
           )}
@@ -549,8 +562,8 @@ export default function Reports() {
         <div
           className="reports-card"
           style={{
-            borderColor: 'rgba(239, 68, 68, 0.45)',
-            background: 'rgba(127, 29, 29, 0.24)',
+            borderColor: 'var(--expense-border)',
+            background: 'var(--expense-soft)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -558,7 +571,7 @@ export default function Reports() {
             gap: '12px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#FECACA' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--expense)' }}>
             <AlertCircle size={20} color="#F87171" />
             <div>
               <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>Unable to load report data</div>
@@ -590,8 +603,8 @@ export default function Reports() {
           }}
         >
           <Loader2 size={32} color="#DFA752" className="reports-spin" />
-          <div style={{ color: '#E5E7EB', fontWeight: 600 }}>Loading MongoDB financial reports...</div>
-          <div style={{ color: '#9CA3AF', fontSize: '0.82rem' }}>
+          <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Loading MongoDB financial reports...</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
             Aggregating income, expenses, monthly trends, and category totals
           </div>
         </div>
@@ -601,7 +614,7 @@ export default function Reports() {
           <div className="reports-kpi-grid">
             <div className="reports-card" style={{ borderTop: '2px solid rgba(34, 197, 94, 0.5)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ color: '#9CA3AF', fontSize: '0.82rem', fontWeight: 600 }}>Total Income</span>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Total Income</span>
                 <div
                   style={{
                     width: '36px',
@@ -610,7 +623,7 @@ export default function Reports() {
                     display: 'grid',
                     placeItems: 'center',
                     background: 'rgba(34, 197, 94, 0.14)',
-                    color: '#22C55E'
+                    color: 'var(--income)'
                   }}
                 >
                   <ArrowDownLeft size={18} />
@@ -618,18 +631,18 @@ export default function Reports() {
               </div>
               <div
                 className="font-numeric"
-                style={{ fontSize: 'clamp(1.35rem, 1.9vw, 1.8rem)', fontWeight: 800, color: '#22C55E' }}
+                style={{ fontSize: 'clamp(1.35rem, 1.9vw, 1.8rem)', fontWeight: 800, color: 'var(--income)' }}
               >
                 {formatCurrency(summary.totalIncome)}
               </div>
-              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: '#9CA3AF' }}>
+              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                 {summary.incomeCount} income transaction{summary.incomeCount === 1 ? '' : 's'}
               </div>
             </div>
 
             <div className="reports-card" style={{ borderTop: '2px solid rgba(239, 68, 68, 0.5)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ color: '#9CA3AF', fontSize: '0.82rem', fontWeight: 600 }}>Total Expenses</span>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Total Expenses</span>
                 <div
                   style={{
                     width: '36px',
@@ -638,7 +651,7 @@ export default function Reports() {
                     display: 'grid',
                     placeItems: 'center',
                     background: 'rgba(239, 68, 68, 0.14)',
-                    color: '#EF4444'
+                    color: 'var(--expense)'
                   }}
                 >
                   <ArrowUpRight size={18} />
@@ -646,18 +659,18 @@ export default function Reports() {
               </div>
               <div
                 className="font-numeric"
-                style={{ fontSize: 'clamp(1.35rem, 1.9vw, 1.8rem)', fontWeight: 800, color: '#F87171' }}
+                style={{ fontSize: 'clamp(1.35rem, 1.9vw, 1.8rem)', fontWeight: 800, color: 'var(--expense)' }}
               >
                 {formatCurrency(summary.totalExpenses)}
               </div>
-              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: '#9CA3AF' }}>
+              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                 {summary.expenseCount} expense transaction{summary.expenseCount === 1 ? '' : 's'}
               </div>
             </div>
 
             <div className="reports-card" style={{ borderTop: '2px solid rgba(223, 167, 82, 0.6)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ color: '#9CA3AF', fontSize: '0.82rem', fontWeight: 600 }}>Net Savings</span>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Net Savings</span>
                 <div
                   style={{
                     width: '36px',
@@ -666,7 +679,7 @@ export default function Reports() {
                     display: 'grid',
                     placeItems: 'center',
                     background: 'rgba(223, 167, 82, 0.15)',
-                    color: '#F3BA63'
+                    color: 'var(--gold-text)'
                   }}
                 >
                   <PiggyBank size={18} />
@@ -682,7 +695,7 @@ export default function Reports() {
               >
                 {formatCurrency(summary.netSavings)}
               </div>
-              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: '#9CA3AF', display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '5px' }}>
                 {savingsPositive ? <TrendingUp size={13} color="#34D399" /> : <TrendingDown size={13} color="#F87171" />}
                 <span>{savingsPositive ? 'Surplus in selected period' : 'Expenses exceed income'}</span>
               </div>
@@ -690,7 +703,7 @@ export default function Reports() {
 
             <div className="reports-card" style={{ borderTop: '2px solid rgba(59, 130, 246, 0.5)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ color: '#9CA3AF', fontSize: '0.82rem', fontWeight: 600 }}>Savings Rate</span>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Savings Rate</span>
                 <div
                   style={{
                     width: '36px',
@@ -715,7 +728,7 @@ export default function Reports() {
               >
                 {Number(summary.savingsRate || 0).toFixed(1)}%
               </div>
-              <div style={{ marginTop: '8px', height: '5px', borderRadius: '999px', background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+              <div style={{ marginTop: '8px', height: '5px', borderRadius: '999px', background: 'var(--bg-muted)', overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${Math.max(0, Math.min(100, Number(summary.savingsRate || 0)))}%`,
@@ -746,11 +759,11 @@ export default function Reports() {
               {summary.budgetSummary?.monthsTracked > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <Wallet size={18} color="#DFA752" />
-                  <div style={{ fontSize: '0.84rem', color: '#D1D5DB' }}>
-                    <strong style={{ color: '#FFFFFF' }}>Budget Utilization:</strong>{' '}
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    <strong style={{ color: 'var(--text-primary)' }}>Budget Utilization:</strong>{' '}
                     <span className="font-numeric">{formatCurrency(summary.totalExpenses)}</span> /{' '}
                     <span className="font-numeric">{formatCurrency(summary.budgetSummary.totalBudgetLimit)}</span>{' '}
-                    <span style={{ color: '#F3BA63', fontWeight: 700 }}>
+                    <span style={{ color: 'var(--gold-text)', fontWeight: 700 }}>
                       ({Number(summary.budgetSummary.utilizationRate || 0).toFixed(1)}%)
                     </span>
                   </div>
@@ -760,13 +773,13 @@ export default function Reports() {
               {summary.goalsSummary?.totalGoals > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <Target size={18} color="#34D399" />
-                  <div style={{ fontSize: '0.84rem', color: '#D1D5DB' }}>
-                    <strong style={{ color: '#FFFFFF' }}>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    <strong style={{ color: 'var(--text-primary)' }}>
                       Goals ({summary.goalsSummary.totalGoals}):
                     </strong>{' '}
                     <span className="font-numeric">{formatCurrency(summary.goalsSummary.totalSaved)}</span> saved of{' '}
                     <span className="font-numeric">{formatCurrency(summary.goalsSummary.totalTarget)}</span>{' '}
-                    <span style={{ color: '#34D399', fontWeight: 700 }}>
+                    <span style={{ color: 'var(--income)', fontWeight: 700 }}>
                       ({Number(summary.goalsSummary.progressPercent || 0).toFixed(1)}%)
                     </span>
                   </div>
@@ -786,8 +799,8 @@ export default function Reports() {
               }}
             >
               <BarChart3 size={34} color="#DFA752" style={{ marginBottom: '10px' }} />
-              <h3 style={{ margin: '0 0 6px', color: '#FFFFFF' }}>No transactions found for {activeDateRange.label}</h3>
-              <p style={{ margin: '0 0 18px', fontSize: '0.88rem', color: '#9CA3AF' }}>
+              <h3 style={{ margin: '0 0 6px', color: 'var(--text-primary)' }}>No transactions found for {activeDateRange.label}</h3>
+              <p style={{ margin: '0 0 18px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                 Add income or expense transactions in Transactions, or switch to another date filter such as Last 3 Months or This Year.
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -809,8 +822,8 @@ export default function Reports() {
             <div className="reports-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#FFFFFF' }}>Income vs Expenses</h3>
-                  <span style={{ fontSize: '0.78rem', color: '#9CA3AF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Income vs Expenses</h3>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     {trendGranularity === 'day' ? 'Period comparison by day' : 'Monthly comparison'}
                   </span>
                 </div>
@@ -821,22 +834,22 @@ export default function Reports() {
                 {trendList.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={trendList} margin={{ top: 10, right: 12, left: 0, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
-                      <XAxis dataKey="label" stroke="#9CA3AF" fontSize={11} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                      <XAxis dataKey="label" stroke={chartColors.axis} fontSize={11} tickLine={false} />
                       <YAxis
-                        stroke="#9CA3AF"
+                        stroke={chartColors.axis}
                         fontSize={11}
                         tickLine={false}
                         tickFormatter={(v) => `₹${formatCompactNumber(v)}`}
                       />
                       <Tooltip content={<ChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: '12px', color: '#D1D5DB' }} />
-                      <Bar dataKey="income" name="Income" fill="#22C55E" radius={[6, 6, 0, 0]} maxBarSize={36} />
-                      <Bar dataKey="expenses" name="Expenses" fill="#EF4444" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: chartColors.legend }} />
+                      <Bar dataKey="income" name="Income" fill={chartColors.income} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar dataKey="expenses" name="Expenses" fill={chartColors.expense} radius={[6, 6, 0, 0]} maxBarSize={36} />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                     No period comparison data available.
                   </div>
                 )}
@@ -847,8 +860,8 @@ export default function Reports() {
             <div className="reports-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#FFFFFF' }}>Monthly Financial Trend</h3>
-                  <span style={{ fontSize: '0.78rem', color: '#9CA3AF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Monthly Financial Trend</h3>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     Month-wise Income, Expenses &amp; Net Savings
                   </span>
                 </div>
@@ -859,21 +872,21 @@ export default function Reports() {
                 {monthlyList.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={monthlyList} margin={{ top: 10, right: 12, left: 0, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
-                      <XAxis dataKey="label" stroke="#9CA3AF" fontSize={11} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                      <XAxis dataKey="label" stroke={chartColors.axis} fontSize={11} tickLine={false} />
                       <YAxis
-                        stroke="#9CA3AF"
+                        stroke={chartColors.axis}
                         fontSize={11}
                         tickLine={false}
                         tickFormatter={(v) => `₹${formatCompactNumber(v)}`}
                       />
                       <Tooltip content={<ChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: '12px', color: '#D1D5DB' }} />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: chartColors.legend }} />
                       <Line
                         type="monotone"
                         dataKey="income"
                         name="Income"
-                        stroke="#22C55E"
+                        stroke={chartColors.income}
                         strokeWidth={2.5}
                         dot={{ r: 3.5 }}
                         activeDot={{ r: 6 }}
@@ -882,7 +895,7 @@ export default function Reports() {
                         type="monotone"
                         dataKey="expenses"
                         name="Expenses"
-                        stroke="#EF4444"
+                        stroke={chartColors.expense}
                         strokeWidth={2.5}
                         dot={{ r: 3.5 }}
                         activeDot={{ r: 6 }}
@@ -891,7 +904,7 @@ export default function Reports() {
                         type="monotone"
                         dataKey="netSavings"
                         name="Net Savings"
-                        stroke="#DFA752"
+                        stroke={chartColors.gold}
                         strokeWidth={2.5}
                         dot={{ r: 3.5 }}
                         activeDot={{ r: 6 }}
@@ -899,7 +912,7 @@ export default function Reports() {
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                     No monthly trend data available.
                   </div>
                 )}
@@ -910,8 +923,8 @@ export default function Reports() {
             <div className="reports-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#FFFFFF' }}>Expense Category Distribution</h3>
-                  <span style={{ fontSize: '0.78rem', color: '#9CA3AF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Expense Category Distribution</h3>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     {topCategory
                       ? `Top spend: ${topCategory.category} (${Number(topCategory.percentage || 0).toFixed(1)}%)`
                       : 'Spending share across categories'}
@@ -933,22 +946,22 @@ export default function Reports() {
                         innerRadius={62}
                         outerRadius={100}
                         paddingAngle={2}
-                        stroke="rgba(10, 13, 19, 0.85)"
+                        stroke={chartColors.pieStroke}
                         strokeWidth={2}
                       >
                         {categoryList.map((entry, idx) => (
-                          <Cell key={`cell-${entry.category}-${idx}`} fill={entry.color || '#DFA752'} />
+                          <Cell key={`cell-${entry.category}-${idx}`} fill={entry.color || chartColors.gold} />
                         ))}
                       </Pie>
                       <Tooltip content={<CategoryPieTooltip />} />
                       <Legend
-                        wrapperStyle={{ fontSize: '11.5px', color: '#D1D5DB' }}
-                        formatter={(value) => <span style={{ color: '#D1D5DB' }}>{value}</span>}
+                        wrapperStyle={{ fontSize: '11.5px', color: chartColors.legend }}
+                        formatter={(value) => <span style={{ color: 'var(--text-secondary)' }}>{value}</span>}
                       />
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                     No expense categories recorded for this period.
                   </div>
                 )}
@@ -959,8 +972,8 @@ export default function Reports() {
             <div className="reports-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#FFFFFF' }}>Savings Trend</h3>
-                  <span style={{ fontSize: '0.78rem', color: '#9CA3AF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Savings Trend</h3>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     Net &amp; cumulative savings trajectory ({activeDateRange.label})
                   </span>
                 </div>
@@ -981,21 +994,21 @@ export default function Reports() {
                           <stop offset="95%" stopColor="#22C55E" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
-                      <XAxis dataKey="label" stroke="#9CA3AF" fontSize={11} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                      <XAxis dataKey="label" stroke={chartColors.axis} fontSize={11} tickLine={false} />
                       <YAxis
-                        stroke="#9CA3AF"
+                        stroke={chartColors.axis}
                         fontSize={11}
                         tickLine={false}
                         tickFormatter={(v) => `₹${formatCompactNumber(v)}`}
                       />
                       <Tooltip content={<ChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: '12px', color: '#D1D5DB' }} />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: chartColors.legend }} />
                       <Area
                         type="monotone"
                         dataKey="cumulativeSavings"
                         name="Cumulative Savings"
-                        stroke="#DFA752"
+                        stroke={chartColors.gold}
                         strokeWidth={2.5}
                         fill="url(#savingsGoldFill)"
                       />
@@ -1003,14 +1016,14 @@ export default function Reports() {
                         type="monotone"
                         dataKey="netSavings"
                         name="Period Net Savings"
-                        stroke="#22C55E"
+                        stroke={chartColors.income}
                         strokeWidth={2}
                         fill="url(#netSavingsGreenFill)"
                       />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                  <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                     No savings trend data available.
                   </div>
                 )}
@@ -1024,8 +1037,8 @@ export default function Reports() {
             <div className="reports-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#FFFFFF' }}>Monthly Financial Reports</h3>
-                  <span style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>Monthly Financial Reports</h3>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     Month-wise income, expenses, savings &amp; savings rate
                   </span>
                 </div>
@@ -1037,7 +1050,7 @@ export default function Reports() {
                       background: 'rgba(223, 167, 82, 0.12)',
                       border: '1px solid rgba(223, 167, 82, 0.3)',
                       fontSize: '0.78rem',
-                      color: '#F3BA63',
+                      color: 'var(--gold-text)',
                       fontWeight: 600
                     }}
                   >
@@ -1055,21 +1068,21 @@ export default function Reports() {
                   marginBottom: '16px'
                 }}
               >
-                <div style={{ padding: '12px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#9CA3AF' }}>Avg Monthly Income</div>
-                  <div className="font-numeric" style={{ fontSize: '0.98rem', fontWeight: 700, color: '#22C55E', marginTop: '4px' }}>
+                <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--bg-muted)', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Avg Monthly Income</div>
+                  <div className="font-numeric" style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--income)', marginTop: '4px' }}>
                     {formatCurrency(monthlyAverages.avgMonthlyIncome)}
                   </div>
                 </div>
-                <div style={{ padding: '12px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#9CA3AF' }}>Avg Monthly Expenses</div>
-                  <div className="font-numeric" style={{ fontSize: '0.98rem', fontWeight: 700, color: '#F87171', marginTop: '4px' }}>
+                <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--bg-muted)', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Avg Monthly Expenses</div>
+                  <div className="font-numeric" style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--expense)', marginTop: '4px' }}>
                     {formatCurrency(monthlyAverages.avgMonthlyExpenses)}
                   </div>
                 </div>
-                <div style={{ padding: '12px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#9CA3AF' }}>Avg Monthly Savings</div>
-                  <div className="font-numeric" style={{ fontSize: '0.98rem', fontWeight: 700, color: '#F6C368', marginTop: '4px' }}>
+                <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--bg-muted)', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Avg Monthly Savings</div>
+                  <div className="font-numeric" style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--gold-text)', marginTop: '4px' }}>
                     {formatCurrency(monthlyAverages.avgMonthlySavings)}
                   </div>
                 </div>
@@ -1089,23 +1102,23 @@ export default function Reports() {
                   <tbody>
                     {monthlyList.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', color: '#6B7280', padding: '24px' }}>
+                        <td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '24px' }}>
                           No monthly records available.
                         </td>
                       </tr>
                     ) : (
                       monthlyList.map((m) => (
                         <tr key={m.yearMonth}>
-                          <td style={{ fontWeight: 600, color: '#FFFFFF' }}>
+                          <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                             {m.label}
-                            <span style={{ display: 'block', fontSize: '0.72rem', color: '#6B7280', fontWeight: 400 }}>
+                            <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>
                               {m.transactionCount} txn{m.transactionCount === 1 ? '' : 's'}
                             </span>
                           </td>
-                          <td className="font-numeric" style={{ textAlign: 'right', color: '#22C55E' }}>
+                          <td className="font-numeric" style={{ textAlign: 'right', color: 'var(--income)' }}>
                             {formatCurrency(m.income)}
                           </td>
-                          <td className="font-numeric" style={{ textAlign: 'right', color: '#F87171' }}>
+                          <td className="font-numeric" style={{ textAlign: 'right', color: 'var(--expense)' }}>
                             {formatCurrency(m.expenses)}
                           </td>
                           <td
@@ -1118,7 +1131,7 @@ export default function Reports() {
                           >
                             {formatCurrency(m.netSavings)}
                           </td>
-                          <td className="font-numeric" style={{ textAlign: 'right', color: '#D1D5DB' }}>
+                          <td className="font-numeric" style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>
                             {Number(m.savingsRate || 0).toFixed(1)}%
                           </td>
                         </tr>
@@ -1133,18 +1146,18 @@ export default function Reports() {
             <div className="reports-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#FFFFFF' }}>Expense Category Reports</h3>
-                  <span style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>Expense Category Reports</h3>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     Category-wise spending totals and share (%)
                   </span>
                 </div>
-                <span className="font-numeric" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#F6C368' }}>
+                <span className="font-numeric" style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--gold-text)' }}>
                   {formatCurrency(reportData?.categories?.totalExpenses || 0)}
                 </span>
               </div>
 
               {categoryList.length === 0 ? (
-                <div style={{ padding: '28px 12px', textAlign: 'center', color: '#6B7280', fontSize: '0.88rem' }}>
+                <div style={{ padding: '28px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
                   No expense categories recorded in {activeDateRange.label}.
                 </div>
               ) : (
@@ -1155,8 +1168,8 @@ export default function Reports() {
                       style={{
                         padding: '12px 14px',
                         borderRadius: '12px',
-                        background: 'rgba(255, 255, 255, 0.025)',
-                        border: '1px solid rgba(255, 255, 255, 0.06)'
+                        background: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
@@ -1170,16 +1183,16 @@ export default function Reports() {
                               flexShrink: 0
                             }}
                           />
-                          <span style={{ fontWeight: 600, color: '#F3F4F6', fontSize: '0.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {cat.category}
                           </span>
-                          <span style={{ fontSize: '0.74rem', color: '#9CA3AF' }}>
+                          <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                             ({cat.count})
                           </span>
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', flexShrink: 0 }}>
-                          <span className="font-numeric" style={{ fontWeight: 700, color: '#FFFFFF', fontSize: '0.92rem' }}>
+                          <span className="font-numeric" style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.92rem' }}>
                             {formatCurrency(cat.amount)}
                           </span>
                           <span
@@ -1187,7 +1200,7 @@ export default function Reports() {
                             style={{
                               fontSize: '0.78rem',
                               fontWeight: 700,
-                              color: '#F3BA63',
+                              color: 'var(--gold-text)',
                               minWidth: '46px',
                               textAlign: 'right'
                             }}
@@ -1197,7 +1210,7 @@ export default function Reports() {
                         </div>
                       </div>
 
-                      <div style={{ height: '6px', borderRadius: '999px', background: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' }}>
+                      <div style={{ height: '6px', borderRadius: '999px', background: 'var(--bg-muted)', overflow: 'hidden' }}>
                         <div
                           style={{
                             width: `${Math.max(2, Math.min(100, Number(cat.percentage || 0)))}%`,
@@ -1228,10 +1241,10 @@ export default function Reports() {
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#FFFFFF' }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                   Transaction Details ({filteredTransactions.length})
                 </h3>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                   Included in your CSV &amp; PDF exports for {activeDateRange.label}
                 </span>
               </div>
@@ -1294,7 +1307,7 @@ export default function Reports() {
                 <tbody>
                   {filteredTransactions.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: '#6B7280', padding: '26px' }}>
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '26px' }}>
                         No transactions match the selected filters.
                       </td>
                     </tr>
@@ -1303,7 +1316,7 @@ export default function Reports() {
                       const isIncome = tx.type === 'income';
                       return (
                         <tr key={tx.id}>
-                          <td style={{ whiteSpace: 'nowrap', color: '#D1D5DB' }}>{formatDate(tx.date) || tx.date}</td>
+                          <td style={{ whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{formatDate(tx.date) || tx.date}</td>
                           <td>
                             <span
                               style={{
@@ -1324,8 +1337,8 @@ export default function Reports() {
                               {isIncome ? 'Income' : 'Expense'}
                             </span>
                           </td>
-                          <td style={{ fontWeight: 600, color: '#F3BA63' }}>{tx.category}</td>
-                          <td style={{ color: '#D1D5DB' }}>{tx.description || '—'}</td>
+                          <td style={{ fontWeight: 600, color: 'var(--gold-text)' }}>{tx.category}</td>
+                          <td style={{ color: 'var(--text-secondary)' }}>{tx.description || '—'}</td>
                           <td
                             className="font-numeric"
                             style={{

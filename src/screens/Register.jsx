@@ -79,7 +79,7 @@ export default function Register({ onLogin }) {
       padding: '24px 16px',
       position: 'relative',
       boxSizing: 'border-box',
-      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     }}>
       {/* Top Brand Logo */}
       <div style={{ textAlign: 'center', marginBottom: '20px' }}>
@@ -100,7 +100,7 @@ export default function Register({ onLogin }) {
             fontWeight: 900,
             fontStyle: 'italic'
           }}>MR</span>
-          <span style={{ color: '#FFFFFF', fontWeight: 800 }}>Kanaku</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: 800 }}>Kanaku</span>
         </div>
       </div>
 
@@ -108,15 +108,15 @@ export default function Register({ onLogin }) {
       <div style={{
         width: '100%',
         maxWidth: '400px',
-        backgroundColor: 'rgba(14, 14, 18, 0.78)',
+        backgroundColor: 'var(--bg-card-subtle)',
         backdropFilter: 'blur(28px) saturate(180%)',
         WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
         borderTop: '1px solid rgba(223, 167, 82, 0.28)',
         borderRadius: '32px',
         padding: '30px 28px 34px',
         position: 'relative',
-        boxShadow: '0 30px 70px rgba(0, 0, 0, 0.9), 0 0 45px rgba(223, 167, 82, 0.06)',
+        boxShadow: 'var(--shadow-card)',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column'
@@ -131,12 +131,12 @@ export default function Register({ onLogin }) {
             width: '40px',
             height: '40px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(255, 255, 255, 0.04)',
+            backgroundColor: 'var(--bg-muted)',
             border: '1px solid rgba(223, 167, 82, 0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#DFA752',
+            color: 'var(--gold-text)',
             cursor: 'pointer',
             transition: 'all 0.2s ease',
             marginBottom: '18px',
@@ -148,7 +148,7 @@ export default function Register({ onLogin }) {
             e.currentTarget.style.transform = 'translateX(-2px)';
           }}
           onMouseOut={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.04)';
+            e.currentTarget.style.backgroundColor = 'var(--border-color)';
             e.currentTarget.style.borderColor = 'rgba(223, 167, 82, 0.35)';
             e.currentTarget.style.transform = 'translateX(0)';
           }}
@@ -165,7 +165,7 @@ export default function Register({ onLogin }) {
             letterSpacing: '-0.02em',
             margin: 0
           }}>
-            <span style={{ color: '#FFFFFF' }}>Create </span>
+            <span style={{ color: 'var(--text-primary)' }}>Create </span>
             <span style={{
               background: 'linear-gradient(135deg, #F5C065 0%, #D8982D 100%)',
               WebkitBackgroundClip: 'text',
@@ -181,7 +181,7 @@ export default function Register({ onLogin }) {
             borderRadius: '12px',
             background: 'rgba(239, 68, 68, 0.12)',
             border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#F87171',
+            color: 'var(--expense)',
             fontSize: '0.84rem',
             display: 'flex',
             alignItems: 'center',
@@ -197,14 +197,14 @@ export default function Register({ onLogin }) {
         <form onSubmit={handleSubmit} noValidate>
           {/* Full Name */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '15px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#C7C7CF' }} htmlFor="reg-name">
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="reg-name">
               Full Name
             </label>
             <div style={{
               width: '100%',
               height: '50px',
-              backgroundColor: 'rgba(22, 22, 27, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -218,7 +218,7 @@ export default function Register({ onLogin }) {
               e.currentTarget.style.boxShadow = '0 0 14px rgba(229, 169, 60, 0.22)';
             }}
             onBlurCapture={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.boxShadow = 'none';
             }}>
               <User size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
@@ -235,7 +235,7 @@ export default function Register({ onLogin }) {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.92rem',
                   fontFamily: 'inherit',
                   padding: 0
@@ -246,14 +246,14 @@ export default function Register({ onLogin }) {
 
           {/* Email Address */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '15px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#C7C7CF' }} htmlFor="reg-email">
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="reg-email">
               Email
             </label>
             <div style={{
               width: '100%',
               height: '50px',
-              backgroundColor: 'rgba(22, 22, 27, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -267,7 +267,7 @@ export default function Register({ onLogin }) {
               e.currentTarget.style.boxShadow = '0 0 14px rgba(229, 169, 60, 0.22)';
             }}
             onBlurCapture={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.boxShadow = 'none';
             }}>
               <Mail size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
@@ -284,7 +284,7 @@ export default function Register({ onLogin }) {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.92rem',
                   fontFamily: 'inherit',
                   padding: 0
@@ -295,14 +295,14 @@ export default function Register({ onLogin }) {
 
           {/* Password */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '15px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#C7C7CF' }} htmlFor="reg-password">
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="reg-password">
               Password
             </label>
             <div style={{
               width: '100%',
               height: '50px',
-              backgroundColor: 'rgba(22, 22, 27, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -316,7 +316,7 @@ export default function Register({ onLogin }) {
               e.currentTarget.style.boxShadow = '0 0 14px rgba(229, 169, 60, 0.22)';
             }}
             onBlurCapture={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.boxShadow = 'none';
             }}>
               <Lock size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
@@ -333,7 +333,7 @@ export default function Register({ onLogin }) {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.92rem',
                   fontFamily: 'inherit',
                   padding: 0
@@ -346,7 +346,7 @@ export default function Register({ onLogin }) {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#7E7E88',
+                  color: 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -354,7 +354,7 @@ export default function Register({ onLogin }) {
                   padding: '4px',
                   transition: 'color 0.2s ease'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.color = '#FFFFFF'}
+                onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
                 onMouseOut={(e) => e.currentTarget.style.color = '#7E7E88'}
               >
                 {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -364,14 +364,14 @@ export default function Register({ onLogin }) {
 
           {/* Confirm Password */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '22px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#C7C7CF' }} htmlFor="reg-confirm-password">
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="reg-confirm-password">
               Confirm Password
             </label>
             <div style={{
               width: '100%',
               height: '50px',
-              backgroundColor: 'rgba(22, 22, 27, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -385,7 +385,7 @@ export default function Register({ onLogin }) {
               e.currentTarget.style.boxShadow = '0 0 14px rgba(229, 169, 60, 0.22)';
             }}
             onBlurCapture={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.boxShadow = 'none';
             }}>
               <Lock size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
@@ -402,7 +402,7 @@ export default function Register({ onLogin }) {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.92rem',
                   fontFamily: 'inherit',
                   padding: 0
@@ -415,7 +415,7 @@ export default function Register({ onLogin }) {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#7E7E88',
+                  color: 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -423,7 +423,7 @@ export default function Register({ onLogin }) {
                   padding: '4px',
                   transition: 'color 0.2s ease'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.color = '#FFFFFF'}
+                onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
                 onMouseOut={(e) => e.currentTarget.style.color = '#7E7E88'}
               >
                 {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -439,7 +439,7 @@ export default function Register({ onLogin }) {
               width: '100%',
               height: '52px',
               background: 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
-              color: '#0F0F12',
+              color: 'var(--gold-btn-text)',
               border: 'none',
               borderRadius: '14px',
               fontSize: '0.98rem',
@@ -482,13 +482,13 @@ export default function Register({ onLogin }) {
           display: 'flex',
           alignItems: 'center',
           textAlign: 'center',
-          color: '#7E7E88',
+          color: 'var(--text-muted)',
           fontSize: '0.82rem',
           margin: '22px 0'
         }}>
-          <div style={{ flex: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)', marginRight: '14px' }} />
+          <div style={{ flex: 1, borderBottom: '1px solid var(--border-color)', marginRight: '14px' }} />
           <span>or</span>
-          <div style={{ flex: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)', marginLeft: '14px' }} />
+          <div style={{ flex: 1, borderBottom: '1px solid var(--border-color)', marginLeft: '14px' }} />
         </div>
 
         {/* Social Buttons: Google & Apple */}
@@ -501,8 +501,8 @@ export default function Register({ onLogin }) {
             style={{
               flex: 1,
               height: '48px',
-              backgroundColor: 'rgba(22, 22, 27, 0.72)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -515,7 +515,7 @@ export default function Register({ onLogin }) {
               e.currentTarget.style.backgroundColor = 'rgba(30, 30, 36, 0.85)';
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.backgroundColor = 'rgba(22, 22, 27, 0.72)';
             }}
           >
@@ -535,8 +535,8 @@ export default function Register({ onLogin }) {
             style={{
               flex: 1,
               height: '48px',
-              backgroundColor: 'rgba(22, 22, 27, 0.72)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -549,7 +549,7 @@ export default function Register({ onLogin }) {
               e.currentTarget.style.backgroundColor = 'rgba(30, 30, 36, 0.85)';
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
               e.currentTarget.style.backgroundColor = 'rgba(22, 22, 27, 0.72)';
             }}
           >
@@ -561,12 +561,12 @@ export default function Register({ onLogin }) {
 
         {/* Bottom Switch Link */}
         <div style={{ textAlign: 'center' }}>
-          <p style={{ margin: 0, fontSize: '0.86rem', color: '#8E8E98' }}>
+          <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
             Already have an account?{' '}
             <Link 
               to="/login" 
               style={{ 
-                color: '#DFA752', 
+                color: 'var(--gold-text)', 
                 fontWeight: 600, 
                 textDecoration: 'none',
                 transition: 'color 0.2s ease'

@@ -111,7 +111,7 @@ function DynamicAmount({ amount, color = 'var(--success)', maxFontSize = 1.65, m
           lineHeight: 1.15,
           display: 'inline-block',
           letterSpacing: '-0.02em',
-          fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           fontVariantNumeric: 'tabular-nums',
           fontFeatureSettings: "'tnum' 1, 'cv01' 1, 'cv02' 1",
           transition: 'font-size 0.15s ease'
@@ -400,7 +400,7 @@ export default function Transactions() {
                 style={{
                   width: '100%',
                   padding: '11px 38px 11px 40px',
-                  background: 'rgba(15, 23, 42, 0.6)',
+                  background: 'var(--bg-card-subtle)',
                   border: '1px solid var(--surface-border)',
                   borderRadius: '10px',
                   fontSize: '0.9rem',
@@ -432,7 +432,7 @@ export default function Transactions() {
             {/* Type Toggle Tabs */}
             <div style={{
               display: 'flex',
-              background: 'rgba(15, 23, 42, 0.7)',
+              background: 'var(--bg-card-subtle)',
               border: '1px solid var(--surface-border)',
               borderRadius: '10px',
               padding: '4px',
@@ -641,7 +641,7 @@ export default function Transactions() {
             justifyContent: 'center',
             padding: '60px 20px',
             textAlign: 'center',
-            border: '1px dashed rgba(255, 255, 255, 0.1)',
+            border: '1px dashed var(--border-color)',
             borderRadius: '16px'
           }}>
             <Receipt size={52} style={{ color: 'var(--text-secondary)', opacity: 0.3, marginBottom: '16px' }} />
@@ -671,7 +671,7 @@ export default function Transactions() {
             justifyContent: 'center',
             padding: '50px 20px',
             textAlign: 'center',
-            border: '1px dashed rgba(255, 255, 255, 0.1)',
+            border: '1px dashed var(--border-color)',
             borderRadius: '16px'
           }}>
             <Filter size={46} style={{ color: 'var(--text-secondary)', opacity: 0.35, marginBottom: '16px' }} />
@@ -705,8 +705,8 @@ export default function Transactions() {
                     justifyContent: 'space-between',
                     gap: '16px',
                     padding: '14px 18px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.05)',
+                    background: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '14px',
                     transition: 'all 0.2s ease',
                     minWidth: 0,
@@ -714,12 +714,12 @@ export default function Transactions() {
                     boxSizing: 'border-box'
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.04)';
+                    e.currentTarget.style.backgroundColor = 'var(--border-color)';
                     e.currentTarget.style.borderColor = 'rgba(212, 157, 79, 0.25)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.02)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                    e.currentTarget.style.borderColor = 'var(--border-color)';
                   }}
                 >
                   {/* Left block: Icon + Details */}
@@ -802,7 +802,7 @@ export default function Transactions() {
                         textAlign: 'right',
                         whiteSpace: 'nowrap',
                         letterSpacing: '-0.02em',
-                        fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                         fontVariantNumeric: 'tabular-nums',
                         fontFeatureSettings: "'tnum' 1, 'cv01' 1, 'cv02' 1"
                       }}
@@ -905,7 +905,7 @@ export default function Transactions() {
               maxWidth: '420px',
               padding: '28px',
               border: '1px solid rgba(239, 68, 68, 0.4)',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative'
             }}
           >
@@ -923,7 +923,7 @@ export default function Transactions() {
                 <AlertTriangle size={22} color="var(--danger)" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#FFF' }}>Delete Transaction</h3>
+                <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-primary)' }}>Delete Transaction</h3>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Permanent action</span>
               </div>
             </div>
@@ -935,8 +935,8 @@ export default function Transactions() {
             <div style={{
               padding: '12px 14px',
               borderRadius: '10px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
               marginBottom: '24px'
             }}>
               <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)' }}>
@@ -964,7 +964,7 @@ export default function Transactions() {
                 onClick={confirmDelete}
                 style={{
                   background: 'var(--danger)',
-                  color: '#FFF',
+                  color: 'var(--text-primary)',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '9px 20px',

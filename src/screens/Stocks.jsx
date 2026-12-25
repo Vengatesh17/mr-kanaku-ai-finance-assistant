@@ -69,7 +69,7 @@ function PriceChart({ values, positive }) {
   }, [values]);
 
   if (!points) return <div className="market-chart-empty">Price history will appear when data is available.</div>;
-  const stroke = positive ? '#34d399' : '#fb7185';
+  const stroke = positive ? 'var(--income)' : 'var(--expense)';
   return (
     <svg className="market-chart" viewBox="0 0 720 240" role="img" aria-label="Stock price history chart" preserveAspectRatio="none">
       <defs>
@@ -78,7 +78,7 @@ function PriceChart({ values, positive }) {
           <stop offset="100%" stopColor={stroke} stopOpacity="0" />
         </linearGradient>
       </defs>
-      {[54, 108, 162, 216].map((y) => <line key={y} x1="0" x2="720" y1={y} y2={y} stroke="rgba(255,255,255,0.07)" />)}
+      {[54, 108, 162, 216].map((y) => <line key={y} x1="0" x2="720" y1={y} y2={y} stroke="var(--chart-grid)" />)}
       <path d={`${points} L 708 228 L 12 228 Z`} fill="url(#marketChartFill)" />
       <path d={points} fill="none" stroke={stroke} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>

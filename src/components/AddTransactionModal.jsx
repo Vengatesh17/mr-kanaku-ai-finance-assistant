@@ -133,7 +133,7 @@ export default function AddTransactionModal({
           padding: '32px',
           position: 'relative',
           border: '1px solid rgba(212, 157, 79, 0.3)',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.5)'
+          boxShadow: 'var(--shadow-card)'
         }}
       >
         <button 
@@ -286,7 +286,7 @@ export default function AddTransactionModal({
               }}
             >
               {currentCategories.map((cat) => (
-                <option key={cat} value={cat} style={{ backgroundColor: '#13161C', color: '#F3F4F6' }}>
+                <option key={cat} value={cat} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
                   {cat}
                 </option>
               ))}

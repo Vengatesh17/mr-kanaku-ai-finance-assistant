@@ -310,7 +310,7 @@ export default function Chatbot() {
                 fontWeight: 800,
                 letterSpacing: "-0.02em",
                 margin: 0,
-                color: "#FFFFFF",
+                color: "var(--text-primary)",
                 display: "flex",
                 alignItems: "center",
                 gap: "10px"
@@ -337,7 +337,7 @@ export default function Chatbot() {
             borderRadius: "30px",
             fontSize: "0.85rem",
             fontWeight: 600,
-            color: "#4ADE80",
+            color: "var(--income)",
             boxShadow: "0 2px 12px rgba(34, 197, 94, 0.1)"
           }}
         >
@@ -374,11 +374,11 @@ export default function Chatbot() {
             flexDirection: "column",
             height: "680px",
             padding: "0",
-            backgroundColor: "rgba(14, 18, 24, 0.85)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
+            backgroundColor: "var(--bg-card-subtle)",
+            border: "1px solid var(--border-color)",
             borderRadius: "20px",
             overflow: "hidden",
-            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.45)"
+            boxShadow: 'var(--shadow-card)'
           }}
         >
           {/* Chat Header Bar */}
@@ -388,8 +388,8 @@ export default function Chatbot() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderBottom: "1px solid rgba(255, 255, 255, 0.06)",
-              backgroundColor: "rgba(19, 22, 28, 0.6)"
+              borderBottom: "1px solid var(--border-color)",
+              backgroundColor: "var(--bg-card-subtle)"
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -408,7 +408,7 @@ export default function Chatbot() {
                 <Bot size={22} color="var(--primary-gold)" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#FFFFFF" }}>
+                <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--text-primary)" }}>
                   AI Advisor
                 </h3>
                 <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
@@ -422,7 +422,7 @@ export default function Chatbot() {
                 onClick={handleClearChat}
                 style={{
                   background: "transparent",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: "8px",
                   padding: "6px 12px",
                   color: "var(--text-secondary)",
@@ -434,12 +434,12 @@ export default function Chatbot() {
                   transition: "all 0.2s"
                 }}
                 onMouseOver={(e) => {
-                  e.currentTarget.style.color = "#FFFFFF";
+                  e.currentTarget.style.color = "var(--text-primary)";
                   e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.2)";
                 }}
                 onMouseOut={(e) => {
                   e.currentTarget.style.color = "var(--text-secondary)";
-                  e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
+                  e.currentTarget.style.borderColor = "var(--border-color)";
                 }}
               >
                 <RefreshCw size={12} />
@@ -489,7 +489,7 @@ export default function Chatbot() {
                 >
                   <Sparkles size={32} color="var(--primary-gold)" />
                 </div>
-                <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#FFFFFF", marginBottom: "6px" }}>
+                <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "6px" }}>
                   Ask MR Kanaku
                 </h3>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", maxWidth: "340px", marginBottom: "20px" }}>
@@ -532,16 +532,16 @@ export default function Chatbot() {
                         justifyContent: "center",
                         background: isAi
                           ? "linear-gradient(135deg, rgba(223, 167, 82, 0.2), rgba(212, 157, 79, 0.08))"
-                          : "rgba(255, 255, 255, 0.1)",
+                          : "var(--border-color)",
                         border: isAi
                           ? "1px solid rgba(223, 167, 82, 0.3)"
-                          : "1px solid rgba(255, 255, 255, 0.15)"
+                          : "1px solid var(--border-color)"
                       }}
                     >
                       {isAi ? (
                         <Bot size={16} color="var(--primary-gold)" />
                       ) : (
-                        <User size={16} color="#FFFFFF" />
+                        <User size={16} color="var(--text-primary)" />
                       )}
                     </div>
 
@@ -551,12 +551,12 @@ export default function Chatbot() {
                         padding: "14px 18px",
                         borderRadius: isAi ? "4px 18px 18px 18px" : "18px 4px 18px 18px",
                         background: isAi
-                          ? "rgba(255, 255, 255, 0.04)"
+                          ? "var(--border-color)"
                           : "linear-gradient(135deg, rgba(223, 167, 82, 0.22), rgba(212, 157, 79, 0.12))",
                         border: isAi
-                          ? "1px solid rgba(255, 255, 255, 0.08)"
+                          ? "1px solid var(--border-color)"
                           : "1px solid rgba(223, 167, 82, 0.35)",
-                        color: "#FFFFFF",
+                        color: "var(--text-primary)",
                         fontSize: "0.93rem",
                         lineHeight: 1.6,
                         overflowWrap: "break-word",
@@ -614,8 +614,8 @@ export default function Chatbot() {
                   style={{
                     padding: "12px 18px",
                     borderRadius: "4px 18px 18px 18px",
-                    background: "rgba(255, 255, 255, 0.04)",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                    background: "var(--bg-muted)",
+                    border: "1px solid var(--border-color)",
                     display: "flex",
                     alignItems: "center",
                     gap: "10px"
@@ -646,7 +646,7 @@ export default function Chatbot() {
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <AlertTriangle size={20} color="#EF4444" style={{ flexShrink: 0 }} />
-                  <span style={{ fontSize: "0.88rem", color: "#FCA5A5" }}>
+                  <span style={{ fontSize: "0.88rem", color: "var(--expense)" }}>
                     {errorState}
                   </span>
                 </div>
@@ -655,7 +655,7 @@ export default function Chatbot() {
                   style={{
                     background: "rgba(239, 68, 68, 0.2)",
                     border: "1px solid rgba(239, 68, 68, 0.4)",
-                    color: "#FFFFFF",
+                    color: "var(--text-primary)",
                     padding: "6px 14px",
                     borderRadius: "8px",
                     fontSize: "0.82rem",
@@ -678,8 +678,8 @@ export default function Chatbot() {
           <div
             style={{
               padding: "16px 20px 20px",
-              borderTop: "1px solid rgba(255, 255, 255, 0.06)",
-              backgroundColor: "rgba(19, 22, 28, 0.8)",
+              borderTop: "1px solid var(--border-color)",
+              backgroundColor: "var(--bg-card-subtle)",
               display: "flex",
               flexDirection: "column",
               gap: "12px"
@@ -706,9 +706,9 @@ export default function Chatbot() {
                   flex: 1,
                   padding: "14px 18px",
                   borderRadius: "14px",
-                  backgroundColor: "rgba(10, 14, 20, 0.8)",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
-                  color: "#FFFFFF",
+                  backgroundColor: "var(--bg-card-subtle)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-primary)",
                   fontSize: "0.95rem",
                   outline: "none",
                   transition: "all 0.2s ease"
@@ -718,7 +718,7 @@ export default function Chatbot() {
                   e.target.style.boxShadow = "0 0 0 3px rgba(223, 167, 82, 0.18)";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "rgba(255, 255, 255, 0.12)";
+                  e.target.style.borderColor = "var(--border-color)";
                   e.target.style.boxShadow = "none";
                 }}
               />
@@ -736,7 +736,7 @@ export default function Chatbot() {
                   height: "48px",
                   borderRadius: "14px",
                   border: "none",
-                  backgroundColor: !inputPrompt.trim() || loading ? "rgba(255, 255, 255, 0.06)" : "var(--primary-gold)",
+                  backgroundColor: !inputPrompt.trim() || loading ? "var(--border-color)" : "var(--primary-gold)",
                   color: !inputPrompt.trim() || loading ? "var(--text-muted)" : "#06080A",
                   display: "flex",
                   alignItems: "center",
@@ -784,8 +784,8 @@ export default function Chatbot() {
                     }}
                     disabled={loading}
                     style={{
-                      background: "rgba(255, 255, 255, 0.04)",
-                      border: "1px solid rgba(255, 255, 255, 0.08)",
+                      background: "var(--bg-muted)",
+                      border: "1px solid var(--border-color)",
                       borderRadius: "20px",
                       padding: "6px 14px",
                       color: "var(--text-secondary)",
@@ -808,8 +808,8 @@ export default function Chatbot() {
                     onMouseOut={(e) => {
                       if (!loading) {
                         e.currentTarget.style.color = "var(--text-secondary)";
-                        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
-                        e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.04)";
+                        e.currentTarget.style.borderColor = "var(--border-color)";
+                        e.currentTarget.style.backgroundColor = "var(--border-color)";
                       }
                     }}
                   >
@@ -830,8 +830,8 @@ export default function Chatbot() {
             className="glass glass-card"
             style={{
               padding: "24px",
-              backgroundColor: "rgba(14, 18, 24, 0.85)",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
+              backgroundColor: "var(--bg-card-subtle)",
+              border: "1px solid var(--border-color)",
               borderRadius: "20px",
               boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)"
             }}
@@ -860,7 +860,7 @@ export default function Chatbot() {
                   <Wallet size={18} color="var(--primary-gold)" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "#FFFFFF" }}>
+                  <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--text-primary)" }}>
                     Your Financial Overview
                   </h3>
                   <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
@@ -879,9 +879,9 @@ export default function Chatbot() {
                   alignItems: "center",
                   justifyContent: "space-between",
                   padding: "12px 16px",
-                  background: "rgba(255, 255, 255, 0.02)",
+                  background: "var(--bg-muted)",
                   borderRadius: "12px",
-                  border: "1px solid rgba(255, 255, 255, 0.04)"
+                  border: "1px solid var(--border-color)"
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -895,7 +895,7 @@ export default function Chatbot() {
                   style={{
                     fontSize: "1.05rem",
                     fontWeight: 700,
-                    color: "#22C55E",
+                    color: "var(--income)",
                     fontVariantNumeric: "tabular-nums"
                   }}
                 >
@@ -910,9 +910,9 @@ export default function Chatbot() {
                   alignItems: "center",
                   justifyContent: "space-between",
                   padding: "12px 16px",
-                  background: "rgba(255, 255, 255, 0.02)",
+                  background: "var(--bg-muted)",
                   borderRadius: "12px",
-                  border: "1px solid rgba(255, 255, 255, 0.04)"
+                  border: "1px solid var(--border-color)"
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -926,7 +926,7 @@ export default function Chatbot() {
                   style={{
                     fontSize: "1.05rem",
                     fontWeight: 700,
-                    color: "#EF4444",
+                    color: "var(--expense)",
                     fontVariantNumeric: "tabular-nums"
                   }}
                 >
@@ -948,7 +948,7 @@ export default function Chatbot() {
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <PiggyBank size={16} color="var(--primary-gold)" />
-                  <span style={{ fontSize: "0.9rem", color: "#FFFFFF", fontWeight: 600 }}>
+                  <span style={{ fontSize: "0.9rem", color: "var(--text-primary)", fontWeight: 600 }}>
                     Available
                   </span>
                 </div>
@@ -969,9 +969,9 @@ export default function Chatbot() {
               <div
                 style={{
                   padding: "14px 16px",
-                  background: "rgba(255, 255, 255, 0.02)",
+                  background: "var(--bg-muted)",
                   borderRadius: "12px",
-                  border: "1px solid rgba(255, 255, 255, 0.04)"
+                  border: "1px solid var(--border-color)"
                 }}
               >
                 <div
@@ -990,7 +990,7 @@ export default function Chatbot() {
                     style={{
                       fontSize: "0.92rem",
                       fontWeight: 700,
-                      color: "#22C55E",
+                      color: "var(--income)",
                       fontVariantNumeric: "tabular-nums"
                     }}
                   >
@@ -1001,7 +1001,7 @@ export default function Chatbot() {
                   style={{
                     width: "100%",
                     height: "6px",
-                    background: "rgba(255, 255, 255, 0.08)",
+                    background: "var(--bg-muted)",
                     borderRadius: "4px",
                     overflow: "hidden"
                   }}

@@ -74,7 +74,7 @@ export default function AiIncomeBudgetModal({
       name: 'Food & Groceries',
       type: 'Needs',
       amount: Math.round(validIncome * (needsRatio * 0.28)),
-      color: '#10B981',
+      color: 'var(--income)',
       percent: Math.round((needsRatio * 0.28) * 100)
     },
     {
@@ -109,7 +109,7 @@ export default function AiIncomeBudgetModal({
       name: 'Emergency Savings & Goals',
       type: 'Savings',
       amount: Math.round(validIncome * (savingsRatio * 0.60)),
-      color: '#22C55E',
+      color: 'var(--income)',
       percent: Math.round((savingsRatio * 0.60) * 100)
     },
     {
@@ -173,7 +173,7 @@ export default function AiIncomeBudgetModal({
           maxWidth: '840px',
           maxHeight: '92vh',
           overflowY: 'auto',
-          backgroundColor: 'rgba(11, 15, 22, 0.96)',
+          backgroundColor: 'var(--bg-card-subtle)',
           border: '1px solid rgba(223, 167, 82, 0.4)',
           borderRadius: '24px',
           boxShadow: '0 30px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px rgba(223, 167, 82, 0.18)',
@@ -187,7 +187,7 @@ export default function AiIncomeBudgetModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid var(--border-color)',
             background: 'linear-gradient(180deg, rgba(223, 167, 82, 0.1) 0%, transparent 100%)'
           }}
         >
@@ -208,7 +208,7 @@ export default function AiIncomeBudgetModal({
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 800, color: '#FFFFFF' }}>
+                <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                   AI Income Analysis & Smart Budget Planner
                 </h2>
                 <span
@@ -219,7 +219,7 @@ export default function AiIncomeBudgetModal({
                     borderRadius: '20px',
                     background: 'rgba(34, 197, 94, 0.15)',
                     border: '1px solid rgba(34, 197, 94, 0.3)',
-                    color: '#4ADE80'
+                    color: 'var(--income)'
                   }}
                 >
                   {monthName}
@@ -234,8 +234,8 @@ export default function AiIncomeBudgetModal({
           <button
             onClick={onClose}
             style={{
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
               borderRadius: '10px',
               width: '36px',
               height: '36px',
@@ -258,8 +258,8 @@ export default function AiIncomeBudgetModal({
             style={{
               padding: '20px',
               borderRadius: '18px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               gap: '20px',
@@ -285,7 +285,7 @@ export default function AiIncomeBudgetModal({
                     borderRadius: '12px',
                     border: '1px solid rgba(223, 167, 82, 0.4)',
                     background: 'rgba(0, 0, 0, 0.4)',
-                    color: '#FFFFFF',
+                    color: 'var(--text-primary)',
                     fontSize: '1.25rem',
                     fontWeight: 800,
                     outline: 'none'
@@ -312,7 +312,7 @@ export default function AiIncomeBudgetModal({
                       flex: 1,
                       padding: '10px 8px',
                       borderRadius: '10px',
-                      border: allocationMode === item.id ? '1px solid var(--primary-gold)' : '1px solid rgba(255, 255, 255, 0.08)',
+                      border: allocationMode === item.id ? '1px solid var(--primary-gold)' : '1px solid var(--border-color)',
                       background: allocationMode === item.id ? 'rgba(223, 167, 82, 0.16)' : 'rgba(255, 255, 255, 0.02)',
                       color: allocationMode === item.id ? 'var(--primary-gold)' : 'var(--text-secondary)',
                       fontWeight: 700,
@@ -344,10 +344,10 @@ export default function AiIncomeBudgetModal({
                 <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#93C5FD' }}>NEEDS ({Math.round(needsRatio * 100)}%)</span>
                 <span style={{ fontSize: '0.72rem', background: 'rgba(59, 130, 246, 0.2)', color: '#BFDBFE', padding: '2px 6px', borderRadius: '6px' }}>Essentials</span>
               </div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#FFFFFF', marginBottom: '4px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px' }}>
                 ₹{needsAmount.toLocaleString('en-IN')}
               </div>
-              <p style={{ margin: 0, fontSize: '0.76rem', color: '#94A3B8' }}>
+              <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                 Housing, groceries, utilities & bills
               </p>
             </div>
@@ -365,10 +365,10 @@ export default function AiIncomeBudgetModal({
                 <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#F472B6' }}>WANTS ({Math.round(wantsRatio * 100)}%)</span>
                 <span style={{ fontSize: '0.72rem', background: 'rgba(236, 72, 153, 0.2)', color: '#FBCFE8', padding: '2px 6px', borderRadius: '6px' }}>Lifestyle</span>
               </div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#FFFFFF', marginBottom: '4px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px' }}>
                 ₹{wantsAmount.toLocaleString('en-IN')}
               </div>
-              <p style={{ margin: 0, fontSize: '0.76rem', color: '#94A3B8' }}>
+              <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                 Dining, shopping, entertainment & hobbies
               </p>
             </div>
@@ -383,13 +383,13 @@ export default function AiIncomeBudgetModal({
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#4ADE80' }}>SAVINGS ({Math.round(savingsRatio * 100)}%)</span>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--income)' }}>SAVINGS ({Math.round(savingsRatio * 100)}%)</span>
                 <span style={{ fontSize: '0.72rem', background: 'rgba(34, 197, 94, 0.2)', color: '#BBF7D0', padding: '2px 6px', borderRadius: '6px' }}>Wealth</span>
               </div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#FFFFFF', marginBottom: '4px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px' }}>
                 ₹{savingsAmount.toLocaleString('en-IN')}
               </div>
-              <p style={{ margin: 0, fontSize: '0.76rem', color: '#94A3B8' }}>
+              <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                 Emergency fund, goals, SIP & stocks
               </p>
             </div>
@@ -398,7 +398,7 @@ export default function AiIncomeBudgetModal({
           {/* AI CATEGORY LEVEL BUDGET ALLOCATION */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: '#FFFFFF' }}>
+              <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 AI Recommended Category Budgets
               </h3>
               <span style={{ fontSize: '0.78rem', color: 'var(--primary-gold)' }}>
@@ -413,8 +413,8 @@ export default function AiIncomeBudgetModal({
                   style={{
                     padding: '12px 14px',
                     borderRadius: '12px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between'
@@ -423,11 +423,11 @@ export default function AiIncomeBudgetModal({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: cat.color }} />
                     <div>
-                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#FFFFFF' }}>{cat.name}</div>
+                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>{cat.name}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{cat.type} • {cat.percent}%</div>
                     </div>
                   </div>
-                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#FFFFFF' }}>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     ₹{cat.amount.toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -443,8 +443,8 @@ export default function AiIncomeBudgetModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-            background: 'rgba(10, 13, 18, 0.8)',
+            borderTop: '1px solid var(--border-color)',
+            background: 'var(--bg-card-subtle)',
             flexWrap: 'wrap',
             gap: '12px'
           }}
@@ -454,9 +454,9 @@ export default function AiIncomeBudgetModal({
             style={{
               padding: '10px 18px',
               borderRadius: '12px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#FFFFFF',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-primary)',
               fontWeight: 600,
               fontSize: '0.88rem',
               cursor: 'pointer',
@@ -476,7 +476,7 @@ export default function AiIncomeBudgetModal({
                 padding: '10px 18px',
                 borderRadius: '12px',
                 background: 'transparent',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)',
                 fontWeight: 600,
                 fontSize: '0.88rem',
@@ -493,7 +493,7 @@ export default function AiIncomeBudgetModal({
                 padding: '10px 24px',
                 borderRadius: '12px',
                 background: 'linear-gradient(135deg, var(--primary-gold), #D49D4F)',
-                color: '#0A0D14',
+                color: 'var(--gold-btn-text)',
                 border: 'none',
                 fontWeight: 700,
                 fontSize: '0.92rem',

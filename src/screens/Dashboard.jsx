@@ -125,7 +125,7 @@ function DashboardDynamicAmount({
           fontSize: dynamicFontSize,
           fontWeight: 800,
           color,
-          fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           fontVariantNumeric: 'tabular-nums',
           fontFeatureSettings: "'tnum' 1, 'cv01' 1, 'cv02' 1",
           whiteSpace: 'nowrap',
@@ -195,7 +195,7 @@ function DonutCenterAmount({ amount, color = '#F4CE64' }) {
       <span 
         style={{ 
           fontSize: '0.75rem', 
-          color: '#9CA3AF', 
+          color: 'var(--text-secondary)', 
           fontWeight: 500, 
           letterSpacing: '0.2px',
           marginBottom: '1px'
@@ -210,7 +210,7 @@ function DonutCenterAmount({ amount, color = '#F4CE64' }) {
           color,
           lineHeight: 1.15,
           letterSpacing: '-0.02em',
-          fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           fontVariantNumeric: 'tabular-nums',
           fontFeatureSettings: "'tnum' 1, 'cv01' 1",
           whiteSpace: 'nowrap',
@@ -408,7 +408,7 @@ export default function Dashboard() {
             cy="50"
             r="37"
             fill="transparent"
-            stroke="rgba(255, 255, 255, 0.08)"
+            stroke="var(--border-color)"
             strokeWidth="13"
           />
         </svg>
@@ -434,7 +434,7 @@ export default function Dashboard() {
           cy="50"
           r={radius}
           fill="transparent"
-          stroke="rgba(255, 255, 255, 0.04)"
+          stroke="var(--border-color)"
           strokeWidth="13"
         />
         {categoriesList.map((item, index) => {
@@ -542,15 +542,15 @@ export default function Dashboard() {
           <AiAdvisorLogo size="md" state="active" interactive={true} />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: '#FFFFFF' }}>
+              <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 AI Advisor: Monthly Income Analysis & Auto-Budgeting
               </h4>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, background: 'rgba(34, 197, 94, 0.15)', color: '#4ADE80', padding: '2px 8px', borderRadius: '12px', border: '1px solid rgba(34, 197, 94, 0.3)' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, background: 'rgba(34, 197, 94, 0.15)', color: 'var(--income)', padding: '2px 8px', borderRadius: '12px', border: '1px solid rgba(34, 197, 94, 0.3)' }}>
                 Real-Time Analysis Active
               </span>
             </div>
             <p style={{ margin: '2px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              Analyzed Income: <strong style={{ color: '#22C55E' }}>₹{(financials.monthlyIncome || 30000).toLocaleString('en-IN')}</strong> • AI can plan your optimal 50/30/20 category allocations with 1-click.
+              Analyzed Income: <strong style={{ color: 'var(--income)' }}>₹{(financials.monthlyIncome || 30000).toLocaleString('en-IN')}</strong> • AI can plan your optimal 50/30/20 category allocations with 1-click.
             </p>
           </div>
         </div>
@@ -561,9 +561,9 @@ export default function Dashboard() {
             style={{
               padding: '8px 14px',
               borderRadius: '10px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#FFFFFF',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-primary)',
               textDecoration: 'none',
               fontSize: '0.84rem',
               fontWeight: 600,
@@ -581,7 +581,7 @@ export default function Dashboard() {
               padding: '8px 18px',
               borderRadius: '10px',
               background: 'linear-gradient(135deg, var(--primary-gold), #D49D4F)',
-              color: '#0A0D14',
+              color: 'var(--gold-btn-text)',
               border: 'none',
               fontSize: '0.84rem',
               fontWeight: 700,
@@ -619,7 +619,7 @@ export default function Dashboard() {
         >
           {/* Top Row */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
-            <h3 style={{ fontSize: '0.95rem', color: '#94A3B8', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               Total Balance
             </h3>
             <div style={{ background: 'rgba(212, 157, 79, 0.12)', border: '1px solid var(--primary-gold)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -631,16 +631,16 @@ export default function Dashboard() {
           <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
             <DashboardDynamicAmount 
               amount={financials.totalBalance} 
-              color={financials.totalBalance < 0 ? '#EF4444' : '#FFFFFF'} 
+              color={financials.totalBalance < 0 ? '#EF4444' : 'var(--text-primary)'} 
             />
           </div>
 
           {/* Bottom Row & Bar */}
           <div style={{ width: '100%', minWidth: 0 }}>
-            <div style={{ width: '100%', height: '4px', backgroundColor: 'rgba(255, 255, 255, 0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
+            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--bg-muted)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
               <div style={{ width: '100%', height: '100%', background: 'linear-gradient(90deg, rgba(223, 167, 82, 0.4), var(--primary-gold))', borderRadius: '2px' }} />
             </div>
-            <p style={{ color: '#64748B', margin: 0, fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               Net worth based on recorded transactions
             </p>
           </div>
@@ -665,7 +665,7 @@ export default function Dashboard() {
           {/* Top Row */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, marginRight: '8px', flexWrap: 'wrap' }}>
-              <h3 style={{ fontSize: '0.95rem', color: '#94A3B8', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 Monthly Income
               </h3>
               <button
@@ -738,7 +738,7 @@ export default function Dashboard() {
 
           {/* Income Progress Bar & Status */}
           <div style={{ width: '100%', minWidth: 0 }}>
-            <div style={{ width: '100%', height: '4px', backgroundColor: 'rgba(255, 255, 255, 0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
+            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--bg-muted)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
               <div style={{
                 width: financials.monthlyIncome > 0 ? '100%' : '0%',
                 height: '100%',
@@ -747,7 +747,7 @@ export default function Dashboard() {
                 transition: 'width 0.4s ease'
               }} />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 0, fontSize: '0.78rem', color: '#64748B', minWidth: 0, width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', minWidth: 0, width: '100%' }}>
               <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {financials.monthlyIncome > 0 ? 'Recorded income this month' : 'No income recorded this month'}
               </span>
@@ -790,7 +790,7 @@ export default function Dashboard() {
         >
           {/* Top Row */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
-            <h3 style={{ fontSize: '0.95rem', color: '#94A3B8', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               Monthly Expenses
             </h3>
             <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid #EF4444', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -802,7 +802,7 @@ export default function Dashboard() {
           <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
             <DashboardDynamicAmount 
               amount={financials.monthlyExpenses} 
-              color={financials.monthlyExpenses > 0 ? '#EF4444' : '#FFFFFF'} 
+              color={financials.monthlyExpenses > 0 ? '#EF4444' : 'var(--text-primary)'} 
             />
           </div>
 
@@ -817,7 +817,7 @@ export default function Dashboard() {
 
               return (
                 <>
-                  <div style={{ width: '100%', height: '4px', backgroundColor: 'rgba(255, 255, 255, 0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
+                  <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--bg-muted)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
                     <div style={{
                       width: `${Math.max(4, expRatio)}%`,
                       height: '100%',
@@ -826,7 +826,7 @@ export default function Dashboard() {
                       transition: 'width 0.4s ease'
                     }} />
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: '#64748B' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                     <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {expRatio > 0 ? `${expRatio}% of income spent` : 'Current month recorded expenses'}
                     </span>
@@ -866,7 +866,7 @@ export default function Dashboard() {
               justifyContent: 'center',
               padding: '40px 20px',
               textAlign: 'center',
-              border: '1px dashed rgba(255, 255, 255, 0.1)',
+              border: '1px dashed var(--border-color)',
               borderRadius: '12px'
             }}>
               <Receipt size={48} style={{ color: 'var(--text-secondary)', opacity: 0.3, marginBottom: '16px' }} />
@@ -896,8 +896,8 @@ export default function Dashboard() {
                       justifyContent: 'space-between',
                       gap: '14px',
                       padding: '12px 16px',
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      background: 'var(--bg-muted)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: '12px',
                       transition: 'all 0.2s ease',
                       minWidth: 0,
@@ -910,7 +910,7 @@ export default function Dashboard() {
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.02)';
-                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                      e.currentTarget.style.borderColor = 'var(--border-color)';
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -988,8 +988,8 @@ export default function Dashboard() {
           className="glass glass-card flex flex-col" 
           style={{ 
             minHeight: '420px',
-            backgroundColor: 'rgba(18, 20, 26, 0.95)',
-            border: '1px solid rgba(255, 255, 255, 0.07)',
+            backgroundColor: 'var(--bg-card-subtle)',
+            border: '1px solid var(--border-color)',
             padding: '24px 22px'
           }}
         >
@@ -1002,7 +1002,7 @@ export default function Dashboard() {
                 fontWeight: 700, 
                 fontFamily: "'Playfair Display', 'DM Serif Display', Georgia, serif",
                 letterSpacing: '-0.01em',
-                color: '#FFFFFF',
+                color: 'var(--text-primary)',
                 whiteSpace: 'nowrap'
               }}
             >
@@ -1020,7 +1020,7 @@ export default function Dashboard() {
                   gap: '6px',
                   background: 'transparent',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--text-primary)',
                   fontSize: '0.98rem',
                   fontWeight: 600,
                   fontFamily: "'Playfair Display', 'DM Serif Display', Georgia, serif",
@@ -1050,9 +1050,9 @@ export default function Dashboard() {
                     top: 'calc(100% + 6px)',
                     right: 0,
                     backgroundColor: '#181A22',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '10px',
-                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
+                    boxShadow: 'var(--shadow-card)',
                     zIndex: 50,
                     minWidth: '140px',
                     overflow: 'hidden',
@@ -1072,7 +1072,7 @@ export default function Dashboard() {
                         textAlign: 'left',
                         padding: '9px 14px',
                         background: selectedPeriod === opt.key ? 'rgba(244, 206, 100, 0.15)' : 'transparent',
-                        color: selectedPeriod === opt.key ? '#F4CE64' : '#F3F4F6',
+                        color: selectedPeriod === opt.key ? '#F4CE64' : 'var(--text-primary)',
                         fontWeight: selectedPeriod === opt.key ? 600 : 400,
                         border: 'none',
                         fontSize: '0.88rem',
@@ -1084,7 +1084,7 @@ export default function Dashboard() {
                       }}
                       onMouseEnter={(e) => {
                         if (selectedPeriod !== opt.key) {
-                          e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
+                          e.currentTarget.style.backgroundColor = 'var(--border-color)';
                         }
                       }}
                       onMouseLeave={(e) => {
@@ -1111,10 +1111,10 @@ export default function Dashboard() {
               justifyContent: 'center',
               padding: '40px 20px',
               textAlign: 'center',
-              border: '1px dashed rgba(255, 255, 255, 0.1)',
+              border: '1px dashed var(--border-color)',
               borderRadius: '12px'
             }}>
-              <PieChartIcon size={46} style={{ color: '#F4CE64', opacity: 0.4, marginBottom: '14px' }} />
+              <PieChartIcon size={46} style={{ color: 'var(--gold-text)', opacity: 0.4, marginBottom: '14px' }} />
               <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)', maxWidth: '280px', marginBottom: '14px' }}>
                 No expense data recorded for {currentPeriodLabel.toLowerCase()}.
               </p>
@@ -1184,7 +1184,7 @@ export default function Dashboard() {
                         padding: '4px 6px',
                         borderRadius: '6px',
                         transition: 'background 0.2s ease, opacity 0.2s ease',
-                        backgroundColor: isHovered ? 'rgba(255, 255, 255, 0.04)' : 'transparent',
+                        backgroundColor: isHovered ? 'var(--border-color)' : 'transparent',
                         cursor: 'pointer'
                       }}
                     >
@@ -1202,7 +1202,7 @@ export default function Dashboard() {
                         />
                         <span 
                           style={{ 
-                            color: '#F3F4F6', 
+                            color: 'var(--text-primary)', 
                             fontSize: '0.95rem', 
                             fontWeight: 500,
                             whiteSpace: 'nowrap', 
@@ -1218,7 +1218,7 @@ export default function Dashboard() {
                       {/* Column 2: Percentage */}
                       <span 
                         style={{ 
-                          color: '#FFFFFF', 
+                          color: 'var(--text-primary)', 
                           fontSize: '0.95rem', 
                           fontWeight: 700, 
                           minWidth: '38px', 
@@ -1232,7 +1232,7 @@ export default function Dashboard() {
                       {/* Column 3: Amount */}
                       <span 
                         style={{ 
-                          color: '#FFFFFF', 
+                          color: 'var(--text-primary)', 
                           fontSize: '0.95rem', 
                           fontWeight: 600, 
                           textAlign: 'right',
@@ -1281,13 +1281,13 @@ export default function Dashboard() {
           <div 
             className="glass-card animate-scale-up"
             style={{
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(212, 157, 79, 0.28)',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '440px',
               padding: '28px',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -1308,8 +1308,8 @@ export default function Dashboard() {
                   <ArrowDownLeft size={18} color="#22C55E" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#FFFFFF' }}>Edit Monthly Income</h3>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8' }}>Update your baseline monthly budget income</p>
+                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>Edit Monthly Income</h3>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Update your baseline monthly budget income</p>
                 </div>
               </div>
               <button
@@ -1318,7 +1318,7 @@ export default function Dashboard() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#94A3B8',
+                  color: 'var(--text-secondary)',
                   cursor: 'pointer',
                   padding: '4px',
                   borderRadius: '6px',
@@ -1333,7 +1333,7 @@ export default function Dashboard() {
 
             <form onSubmit={handleSaveIncome}>
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
                   Monthly Income Amount (₹)
                 </label>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
@@ -1355,11 +1355,11 @@ export default function Dashboard() {
                     required
                     style={{
                       width: '100%',
-                      backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                      backgroundColor: 'var(--bg-muted)',
                       border: '1px solid rgba(212, 157, 79, 0.35)',
                       borderRadius: '10px',
                       padding: '12px 14px 12px 34px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '1.15rem',
                       fontWeight: 600,
                       outline: 'none',
@@ -1371,7 +1371,7 @@ export default function Dashboard() {
 
               {/* Quick Presets */}
               <div style={{ marginBottom: '24px' }}>
-                <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748B', marginBottom: '8px', fontWeight: 500 }}>
+                <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 500 }}>
                   Quick select presets:
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -1381,8 +1381,8 @@ export default function Dashboard() {
                       type="button"
                       onClick={() => setIncomeInput(preset.toString())}
                       style={{
-                        background: incomeInput === preset.toString() ? 'rgba(212, 157, 79, 0.25)' : 'rgba(255, 255, 255, 0.05)',
-                        border: incomeInput === preset.toString() ? '1px solid var(--primary-gold)' : '1px solid rgba(255, 255, 255, 0.1)',
+                        background: incomeInput === preset.toString() ? 'rgba(212, 157, 79, 0.25)' : 'var(--border-color)',
+                        border: incomeInput === preset.toString() ? '1px solid var(--primary-gold)' : '1px solid var(--border-color)',
                         borderRadius: '6px',
                         color: incomeInput === preset.toString() ? 'var(--primary-gold)' : '#CBD5E1',
                         padding: '4px 10px',
@@ -1416,7 +1416,7 @@ export default function Dashboard() {
                     fontSize: '0.9rem',
                     fontWeight: 700,
                     background: 'linear-gradient(135deg, #F4CE64 0%, #D49D4F 100%)',
-                    color: '#000000',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '8px',
                     cursor: 'pointer'
@@ -1449,7 +1449,7 @@ export default function Dashboard() {
             border: '1px solid var(--primary-gold)',
             borderRadius: '16px',
             padding: '16px 20px',
-            boxShadow: '0 12px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(223, 167, 82, 0.25)',
+            boxShadow: 'var(--shadow-card)',
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
@@ -1459,10 +1459,10 @@ export default function Dashboard() {
         >
           <AiAdvisorLogo size="xs" state="active" glow={false} />
           <div>
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#FFFFFF', display: 'block' }}>
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
               AI Budget Plan Applied!
             </span>
-            <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: 0 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0 }}>
               {aiToastMessage}
             </p>
           </div>

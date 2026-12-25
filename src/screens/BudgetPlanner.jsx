@@ -124,7 +124,7 @@ function DynamicAmount({ amount, color = 'var(--text-primary)', maxFontSize = 1.
           lineHeight: '1.15',
           letterSpacing: '-0.02em',
           fontWeight: 700,
-          fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           fontVariantNumeric: 'tabular-nums',
           fontFeatureSettings: "'tnum' 1, 'cv01' 1, 'cv02' 1"
         }}
@@ -181,8 +181,8 @@ function CircularProgress({ percentage, size = 68, strokeWidth = 6.5, color = '#
             style={{ 
               fontSize: '13px', 
               fontWeight: 800, 
-              color: '#FFFFFF',
-              fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              color: 'var(--text-primary)',
+              fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
               fontVariantNumeric: 'tabular-nums' 
             }}
           >
@@ -277,9 +277,9 @@ function DonutChart({ data, totalAmount, activeHoverId, setActiveHoverId }) {
         pointerEvents: 'none'
       }}>
         <div style={{ width: '100%', maxWidth: '170px' }}>
-          <DynamicAmount amount={totalAmount} color="#FFFFFF" maxFontSize={1.45} minFontSize={0.75} />
+          <DynamicAmount amount={totalAmount} color="var(--text-primary)" maxFontSize={1.45} minFontSize={0.75} />
         </div>
-        <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8E8E98', fontWeight: 600, marginTop: '2px' }}>
+        <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)', fontWeight: 600, marginTop: '2px' }}>
           Total Expenses
         </span>
       </div>
@@ -365,10 +365,10 @@ export default function BudgetPlanner() {
   }, [expectedSavings, monthlyIncome]);
 
   const savingsStatus = useMemo(() => {
-    if (savingsRate >= 40) return { label: 'Great!', color: '#22C55E' };
+    if (savingsRate >= 40) return { label: 'Great!', color: 'var(--income)' };
     if (savingsRate >= 20) return { label: 'On Track!', color: 'var(--primary-gold)' };
     if (savingsRate > 0) return { label: 'Moderate', color: '#F59E0B' };
-    return { label: 'Needs Attention', color: '#EF4444' };
+    return { label: 'Needs Attention', color: 'var(--expense)' };
   }, [savingsRate]);
 
 
@@ -493,8 +493,8 @@ export default function BudgetPlanner() {
       boxSizing: 'border-box',
       minWidth: 0,
       overflowX: 'hidden',
-      color: '#FFFFFF',
-      fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif"
+      color: 'var(--text-primary)',
+      fontFamily: "'Inter', -apple-system, sans-serif"
     }}>
 
       {/* AI RECOMMENDATION SUCCESS TOAST */}
@@ -503,11 +503,11 @@ export default function BudgetPlanner() {
           position: 'fixed',
           bottom: '24px',
           right: '24px',
-          backgroundColor: '#121217',
+          backgroundColor: 'var(--bg-card)',
           border: '1px solid var(--primary-gold)',
           borderRadius: '16px',
           padding: '16px 22px',
-          boxShadow: '0 12px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(223, 167, 82, 0.25)',
+          boxShadow: 'var(--shadow-card)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
@@ -526,10 +526,10 @@ export default function BudgetPlanner() {
             <Sparkles size={18} color="var(--primary-gold)" />
           </div>
           <div>
-            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#FFF', display: 'block' }}>
+            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
               AI Recommendation Applied
             </span>
-            <p style={{ fontSize: '0.82rem', color: '#94A3B8', margin: 0 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0 }}>
               {aiToast}
             </p>
           </div>
@@ -556,7 +556,7 @@ export default function BudgetPlanner() {
             letterSpacing: '-0.02em',
             lineHeight: 1.2
           }}>
-            <span style={{ color: '#FFFFFF' }}>Budget </span>
+            <span style={{ color: 'var(--text-primary)' }}>Budget </span>
             <span style={{ color: 'var(--primary-gold)' }}>Planner</span>
           </h1>
           <p style={{
@@ -574,10 +574,10 @@ export default function BudgetPlanner() {
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          background: '#121217',
+          background: 'var(--bg-card)',
           padding: '6px 10px',
           borderRadius: '16px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid var(--border-color)',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)'
         }}>
           <button
@@ -588,7 +588,7 @@ export default function BudgetPlanner() {
               height: '36px',
               borderRadius: '10px',
               backgroundColor: '#181820',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              border: '1px solid var(--border-color)',
               color: 'var(--primary-gold)',
               display: 'flex',
               alignItems: 'center',
@@ -602,7 +602,7 @@ export default function BudgetPlanner() {
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.backgroundColor = '#181820';
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
             }}
           >
             <ChevronLeft size={18} strokeWidth={2.5} />
@@ -617,7 +617,7 @@ export default function BudgetPlanner() {
             justifyContent: 'center'
           }}>
             <Calendar size={16} color="var(--primary-gold)" />
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
               {monthLabel}
             </span>
           </div>
@@ -630,7 +630,7 @@ export default function BudgetPlanner() {
               height: '36px',
               borderRadius: '10px',
               backgroundColor: '#181820',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              border: '1px solid var(--border-color)',
               color: 'var(--primary-gold)',
               display: 'flex',
               alignItems: 'center',
@@ -644,7 +644,7 @@ export default function BudgetPlanner() {
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.backgroundColor = '#181820';
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
             }}
           >
             <ChevronRight size={18} strokeWidth={2.5} />
@@ -662,8 +662,8 @@ export default function BudgetPlanner() {
         
         {/* 1. Monthly Income */}
         <div style={{
-          backgroundColor: '#121217',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '20px',
           padding: '22px 20px',
           display: 'flex',
@@ -674,7 +674,7 @@ export default function BudgetPlanner() {
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '0.86rem', color: '#94A3B8', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 Monthly Income
               </span>
               <div style={{
@@ -695,8 +695,8 @@ export default function BudgetPlanner() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}>
-            <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Your expected income for this month
             </span>
             <button
@@ -722,8 +722,8 @@ export default function BudgetPlanner() {
 
         {/* 2. Planned Expenses */}
         <div style={{
-          backgroundColor: '#121217',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '20px',
           padding: '22px 20px',
           display: 'flex',
@@ -734,7 +734,7 @@ export default function BudgetPlanner() {
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '0.86rem', color: '#94A3B8', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 Planned Expenses
               </span>
               <div style={{
@@ -755,8 +755,8 @@ export default function BudgetPlanner() {
             </div>
           </div>
 
-          <div style={{ paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}>
-            <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+          <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Total planned expenses
             </span>
           </div>
@@ -764,8 +764,8 @@ export default function BudgetPlanner() {
 
         {/* 3. Expected Savings */}
         <div style={{
-          backgroundColor: '#121217',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '20px',
           padding: '22px 20px',
           display: 'flex',
@@ -776,7 +776,7 @@ export default function BudgetPlanner() {
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '0.86rem', color: '#94A3B8', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 Expected Savings
               </span>
               <div style={{
@@ -801,8 +801,8 @@ export default function BudgetPlanner() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}>
-            <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Remaining amount
             </span>
             <span style={{
@@ -817,8 +817,8 @@ export default function BudgetPlanner() {
 
         {/* 4. Savings Rate */}
         <div style={{
-          backgroundColor: '#121217',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '20px',
           padding: '20px',
           display: 'flex',
@@ -829,7 +829,7 @@ export default function BudgetPlanner() {
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0, flex: 1, paddingRight: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span style={{ fontSize: '0.86rem', color: '#94A3B8', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 Savings Rate
               </span>
               <span style={{
@@ -848,7 +848,7 @@ export default function BudgetPlanner() {
               {Math.round(savingsRate)}%
             </div>
             
-            <p style={{ fontSize: '0.76rem', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.3 }}>
+            <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', margin: '4px 0 0 0', lineHeight: 1.3 }}>
               You are on track to save {Math.round(savingsRate)}% of your income.
             </p>
           </div>
@@ -871,27 +871,27 @@ export default function BudgetPlanner() {
         
         {/* EXPENSE BREAKDOWN CARD */}
         <div style={{
-          backgroundColor: '#121217',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '24px',
           padding: '26px',
-          boxShadow: '0 10px 40px rgba(0, 0, 0, 0.4)',
+          boxShadow: 'var(--shadow-card)',
           minWidth: 0
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 4px 0', color: '#FFFFFF' }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 4px 0', color: 'var(--text-primary)' }}>
                 Expense Breakdown
               </h2>
-              <p style={{ fontSize: '0.82rem', color: '#8E8E98', margin: 0 }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0 }}>
                 Planned allocation by category
               </p>
             </div>
             <div style={{
               padding: '6px 12px',
               borderRadius: '10px',
-              backgroundColor: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              backgroundColor: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
               fontSize: '0.8rem',
               color: 'var(--primary-gold)',
               fontWeight: 600
@@ -936,8 +936,8 @@ export default function BudgetPlanner() {
                     justifyContent: 'space-between',
                     padding: '10px 14px',
                     borderRadius: '12px',
-                    backgroundColor: isHovered ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)',
-                    border: isHovered ? `1px solid ${cat.color}60` : '1px solid rgba(255, 255, 255, 0.04)',
+                    backgroundColor: isHovered ? 'var(--border-color)' : 'rgba(255, 255, 255, 0.02)',
+                    border: isHovered ? `1px solid ${cat.color}60` : '1px solid var(--border-color)',
                     transition: 'all 0.2s ease',
                     cursor: 'pointer'
                   }}
@@ -958,7 +958,7 @@ export default function BudgetPlanner() {
                     <span style={{
                       fontSize: '0.88rem',
                       fontWeight: 600,
-                      color: '#F1F5F9',
+                      color: 'var(--text-primary)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis'
@@ -968,7 +968,7 @@ export default function BudgetPlanner() {
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
-                    <span className="font-numeric" style={{ fontSize: '0.9rem', fontWeight: 700, color: '#FFFFFF', fontVariantNumeric: 'tabular-nums' }}>
+                    <span className="font-numeric" style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
                       ₹{cat.planned.toLocaleString('en-IN', { minimumFractionDigits: 0 })}
                     </span>
                     <span className="font-numeric" style={{
@@ -990,11 +990,11 @@ export default function BudgetPlanner() {
 
         {/* SET / EDIT MONTHLY BUDGET CARD */}
         <div style={{
-          backgroundColor: '#121217',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '24px',
           padding: '26px',
-          boxShadow: '0 10px 40px rgba(0, 0, 0, 0.4)',
+          boxShadow: 'var(--shadow-card)',
           minWidth: 0
         }}>
           <div style={{
@@ -1006,10 +1006,10 @@ export default function BudgetPlanner() {
             marginBottom: '20px'
           }}>
             <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 4px 0', color: '#FFFFFF' }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 4px 0', color: 'var(--text-primary)' }}>
                 Set / Edit Monthly Budget
               </h2>
-              <p style={{ fontSize: '0.82rem', color: '#8E8E98', margin: 0 }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0 }}>
                 Manage category limits and planned targets
               </p>
             </div>
@@ -1058,7 +1058,7 @@ export default function BudgetPlanner() {
                   gap: '8px',
                   padding: '9px 18px',
                   backgroundColor: 'var(--primary-gold)',
-                  color: '#0B0B0F',
+                  color: 'var(--gold-btn-text)',
                   border: 'none',
                   borderRadius: '12px',
                   fontSize: '0.88rem',
@@ -1092,7 +1092,7 @@ export default function BudgetPlanner() {
               textAlign: 'left'
             }}>
               <thead>
-                <tr style={{ color: '#64748B', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <tr style={{ color: 'var(--text-muted)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   <th style={{ padding: '8px 12px', fontWeight: 600 }}>Category</th>
                   <th style={{ padding: '8px 12px', fontWeight: 600 }}>Budget</th>
                   <th style={{ padding: '8px 12px', fontWeight: 600 }}>Planned</th>
@@ -1118,10 +1118,10 @@ export default function BudgetPlanner() {
                     <tr
                       key={cat.id}
                       style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                        backgroundColor: 'var(--bg-muted)',
                         transition: 'background-color 0.2s ease'
                       }}
-                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)'}
+                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-color)'}
                       onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.02)'}
                     >
                       {/* Category Icon & Name */}
@@ -1130,7 +1130,7 @@ export default function BudgetPlanner() {
                         borderTopLeftRadius: '12px',
                         borderBottomLeftRadius: '12px',
                         fontWeight: 600,
-                        color: '#F8FAFC'
+                        color: 'var(--text-primary)'
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           <div style={{
@@ -1150,12 +1150,12 @@ export default function BudgetPlanner() {
                       </td>
 
                       {/* Budget Amount */}
-                      <td className="font-numeric" style={{ padding: '12px', color: '#94A3B8', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      <td className="font-numeric" style={{ padding: '12px', color: 'var(--text-secondary)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         ₹{cat.budget.toLocaleString('en-IN')}
                       </td>
 
                       {/* Planned Amount */}
-                      <td className="font-numeric" style={{ padding: '12px', fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      <td className="font-numeric" style={{ padding: '12px', fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         ₹{cat.planned.toLocaleString('en-IN')}
                       </td>
 
@@ -1209,7 +1209,7 @@ export default function BudgetPlanner() {
                             style={{
                               background: 'transparent',
                               border: 'none',
-                              color: '#94A3B8',
+                              color: 'var(--text-secondary)',
                               cursor: 'pointer',
                               padding: '6px',
                               borderRadius: '8px',
@@ -1236,7 +1236,7 @@ export default function BudgetPlanner() {
                             style={{
                               background: 'transparent',
                               border: 'none',
-                              color: '#94A3B8',
+                              color: 'var(--text-secondary)',
                               cursor: 'pointer',
                               padding: '6px',
                               borderRadius: '8px',
@@ -1281,7 +1281,7 @@ export default function BudgetPlanner() {
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: '20px',
-        boxShadow: '0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(223, 167, 82, 0.08)'
+        boxShadow: 'var(--shadow-card)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px', minWidth: 0 }}>
           <div style={{
@@ -1299,10 +1299,10 @@ export default function BudgetPlanner() {
             <Target size={26} color="var(--primary-gold)" />
           </div>
           <div>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: 800, margin: '0 0 4px 0', color: '#FFFFFF', letterSpacing: '-0.01em' }}>
+            <h3 style={{ fontSize: '1.3rem', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
               Save Today, Secure Tomorrow
             </h3>
-            <p style={{ fontSize: '0.88rem', color: '#CBD5E1', margin: 0 }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: 0 }}>
               A better financial future starts with a plan.
             </p>
           </div>
@@ -1316,7 +1316,7 @@ export default function BudgetPlanner() {
             gap: '10px',
             padding: '12px 24px',
             backgroundColor: 'var(--primary-gold)',
-            color: '#0B0B0F',
+            color: 'var(--gold-btn-text)',
             border: 'none',
             borderRadius: '14px',
             fontSize: '0.95rem',
@@ -1363,11 +1363,11 @@ export default function BudgetPlanner() {
             style={{
               width: '100%',
               maxWidth: '380px',
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(223, 167, 82, 0.3)',
               borderRadius: '24px',
               padding: '26px',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.95)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -1380,7 +1380,7 @@ export default function BudgetPlanner() {
                 right: '18px',
                 background: 'transparent',
                 border: 'none',
-                color: '#8E8E98',
+                color: 'var(--text-secondary)',
                 cursor: 'pointer',
                 padding: '4px'
               }}
@@ -1389,10 +1389,10 @@ export default function BudgetPlanner() {
             </button>
 
             <div style={{ marginBottom: '20px' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 6px 0', color: '#FFFFFF' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
                 Update Monthly Income
               </h3>
-              <p style={{ fontSize: '0.84rem', color: '#8E8E98', margin: 0 }}>
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
                 Set your total expected income for {monthLabel}
               </p>
             </div>
@@ -1426,7 +1426,7 @@ export default function BudgetPlanner() {
                       background: 'transparent',
                       border: 'none',
                       outline: 'none',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '1.05rem',
                       fontWeight: 600,
                       padding: 0
@@ -1442,9 +1442,9 @@ export default function BudgetPlanner() {
                   style={{
                     flex: 1,
                     height: '46px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    color: '#94A3B8',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    backgroundColor: 'var(--bg-muted)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '12px',
                     fontWeight: 600,
                     cursor: 'pointer'
@@ -1458,7 +1458,7 @@ export default function BudgetPlanner() {
                     flex: 1,
                     height: '46px',
                     backgroundColor: 'var(--primary-gold)',
-                    color: '#0B0B0F',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '12px',
                     fontWeight: 700,
@@ -1495,11 +1495,11 @@ export default function BudgetPlanner() {
             style={{
               width: '100%',
               maxWidth: '440px',
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(223, 167, 82, 0.3)',
               borderRadius: '24px',
               padding: '28px',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.95)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative',
               maxHeight: '90vh',
               overflowY: 'auto'
@@ -1514,7 +1514,7 @@ export default function BudgetPlanner() {
                 right: '18px',
                 background: 'transparent',
                 border: 'none',
-                color: '#8E8E98',
+                color: 'var(--text-secondary)',
                 cursor: 'pointer',
                 padding: '4px'
               }}
@@ -1523,10 +1523,10 @@ export default function BudgetPlanner() {
             </button>
 
             <div style={{ marginBottom: '18px' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 6px 0', color: '#FFFFFF' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
                 {editingCategory ? 'Edit Category' : 'Add New Category'}
               </h3>
-              <p style={{ fontSize: '0.84rem', color: '#8E8E98', margin: 0 }}>
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
                 Set category name, budget amount, and planned target
               </p>
             </div>
@@ -1537,7 +1537,7 @@ export default function BudgetPlanner() {
                 borderRadius: '10px',
                 background: 'rgba(239, 68, 68, 0.12)',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#F87171',
+                color: 'var(--expense)',
                 fontSize: '0.85rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -1568,7 +1568,7 @@ export default function BudgetPlanner() {
                     border: '1px solid #23232C',
                     borderRadius: '12px',
                     padding: '0 14px',
-                    color: '#FFFFFF',
+                    color: 'var(--text-primary)',
                     fontSize: '0.92rem',
                     outline: 'none',
                     boxSizing: 'border-box'
@@ -1584,8 +1584,8 @@ export default function BudgetPlanner() {
                         type="button"
                         onClick={() => handleSelectPreset(preset)}
                         style={{
-                          background: catName === preset.name ? 'rgba(223, 167, 82, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                          border: catName === preset.name ? '1px solid var(--primary-gold)' : '1px solid rgba(255, 255, 255, 0.06)',
+                          background: catName === preset.name ? 'rgba(223, 167, 82, 0.15)' : 'var(--border-color)',
+                          border: catName === preset.name ? '1px solid var(--primary-gold)' : '1px solid var(--border-color)',
                           color: catName === preset.name ? 'var(--primary-gold)' : '#94A3B8',
                           padding: '3px 8px',
                           borderRadius: '6px',
@@ -1624,7 +1624,7 @@ export default function BudgetPlanner() {
                       border: '1px solid #23232C',
                       borderRadius: '12px',
                       padding: '0 14px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '0.92rem',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -1650,7 +1650,7 @@ export default function BudgetPlanner() {
                       border: '1px solid #23232C',
                       borderRadius: '12px',
                       padding: '0 14px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '0.92rem',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -1694,9 +1694,9 @@ export default function BudgetPlanner() {
                   style={{
                     flex: 1,
                     height: '46px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    color: '#94A3B8',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    backgroundColor: 'var(--bg-muted)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '12px',
                     fontWeight: 600,
                     cursor: 'pointer'
@@ -1710,7 +1710,7 @@ export default function BudgetPlanner() {
                     flex: 1,
                     height: '46px',
                     backgroundColor: 'var(--primary-gold)',
-                    color: '#0B0B0F',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '12px',
                     fontWeight: 700,
@@ -1747,12 +1747,12 @@ export default function BudgetPlanner() {
             style={{
               width: '100%',
               maxWidth: '360px',
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(239, 68, 68, 0.3)',
               borderRadius: '24px',
               padding: '26px',
               textAlign: 'center',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.95)'
+              boxShadow: 'var(--shadow-card)'
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1761,7 +1761,7 @@ export default function BudgetPlanner() {
               height: '48px',
               borderRadius: '14px',
               backgroundColor: 'rgba(239, 68, 68, 0.15)',
-              color: '#EF4444',
+              color: 'var(--expense)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1770,10 +1770,10 @@ export default function BudgetPlanner() {
               <Trash2 size={24} />
             </div>
 
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 6px 0', color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
               Delete Category?
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#8E8E98', margin: '0 0 20px 0' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 20px 0' }}>
               Are you sure you want to remove this category from {monthLabel}?
             </p>
 
@@ -1783,9 +1783,9 @@ export default function BudgetPlanner() {
                 style={{
                   flex: 1,
                   height: '44px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  color: '#94A3B8',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  backgroundColor: 'var(--bg-muted)',
+                  color: 'var(--text-secondary)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: '12px',
                   fontWeight: 600,
                   cursor: 'pointer'
@@ -1845,11 +1845,11 @@ export default function BudgetPlanner() {
                 maxWidth: '640px',
                 maxHeight: '90vh',
                 overflowY: 'auto',
-                backgroundColor: '#121217',
+                backgroundColor: 'var(--bg-card)',
                 border: '1px solid rgba(223, 167, 82, 0.4)',
                 borderRadius: '24px',
                 padding: '28px',
-                boxShadow: '0 25px 70px rgba(0, 0, 0, 0.95), 0 0 40px rgba(223, 167, 82, 0.15)',
+                boxShadow: 'var(--shadow-card)',
                 position: 'relative'
               }}
               onClick={(e) => e.stopPropagation()}
@@ -1861,9 +1861,9 @@ export default function BudgetPlanner() {
                   position: 'absolute',
                   top: '18px',
                   right: '18px',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  color: '#94A3B8',
+                  background: 'var(--bg-muted)',
+                  border: '1px solid var(--border-color)',
+                  color: 'var(--text-secondary)',
                   borderRadius: '10px',
                   width: '32px',
                   height: '32px',
@@ -1873,7 +1873,7 @@ export default function BudgetPlanner() {
                   cursor: 'pointer',
                   transition: 'all 0.2s ease'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.color = '#FFF'}
+                onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
                 onMouseOut={(e) => e.currentTarget.style.color = '#94A3B8'}
               >
                 <X size={18} />
@@ -1895,10 +1895,10 @@ export default function BudgetPlanner() {
                   <Sparkles size={24} color="var(--primary-gold)" />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 4px 0', color: '#FFFFFF' }}>
+                  <h3 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-primary)' }}>
                     AI Monthly Budget Recommendation
                   </h3>
-                  <p style={{ fontSize: '0.84rem', color: '#94A3B8', margin: 0 }}>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
                     50/30/20 Optimal Budget Blueprint & Spending Control for {monthLabel}
                   </p>
                 </div>
@@ -1906,13 +1906,13 @@ export default function BudgetPlanner() {
 
               {/* Monthly Income Input / Quick Presets */}
               <div style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                backgroundColor: 'var(--bg-muted)',
+                border: '1px solid var(--border-color)',
                 borderRadius: '16px',
                 padding: '16px 18px',
                 marginBottom: '20px'
               }}>
-                <label style={{ fontSize: '0.84rem', fontWeight: 600, color: '#E2E8F0', display: 'block', marginBottom: '8px' }}>
+                <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '8px' }}>
                   Target Monthly Income for Recommendation (₹)
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
@@ -1929,7 +1929,7 @@ export default function BudgetPlanner() {
                       border: '1px solid #23232C',
                       borderRadius: '10px',
                       padding: '10px 14px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '1.05rem',
                       fontWeight: 700,
                       outline: 'none'
@@ -1945,8 +1945,8 @@ export default function BudgetPlanner() {
                       type="button"
                       onClick={() => setAiIncomeInput(preset)}
                       style={{
-                        background: aiIncomeInput === preset ? 'rgba(223, 167, 82, 0.18)' : 'rgba(255, 255, 255, 0.04)',
-                        border: aiIncomeInput === preset ? '1px solid var(--primary-gold)' : '1px solid rgba(255, 255, 255, 0.08)',
+                        background: aiIncomeInput === preset ? 'rgba(223, 167, 82, 0.18)' : 'var(--border-color)',
+                        border: aiIncomeInput === preset ? '1px solid var(--primary-gold)' : '1px solid var(--border-color)',
                         color: aiIncomeInput === preset ? 'var(--primary-gold)' : '#94A3B8',
                         padding: '4px 10px',
                         borderRadius: '8px',
@@ -1978,10 +1978,10 @@ export default function BudgetPlanner() {
                   <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Needs (50%)
                   </div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#FFFFFF', margin: '4px 0 2px' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 2px' }}>
                     ₹{needsTotal.toLocaleString('en-IN')}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#94A3B8', lineHeight: 1.3 }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                     Food, Rent, Utilities, Transport
                   </div>
                 </div>
@@ -1996,10 +1996,10 @@ export default function BudgetPlanner() {
                   <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#F472B6', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Wants (30%)
                   </div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#FFFFFF', margin: '4px 0 2px' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 2px' }}>
                     ₹{wantsTotal.toLocaleString('en-IN')}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#94A3B8', lineHeight: 1.3 }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                     Shopping, Dining, Leisure, Health
                   </div>
                 </div>
@@ -2011,13 +2011,13 @@ export default function BudgetPlanner() {
                   backgroundColor: 'rgba(34, 197, 94, 0.08)',
                   border: '1px solid rgba(34, 197, 94, 0.25)'
                 }}>
-                  <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#4ADE80', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--income)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Savings (20%)
                   </div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#22C55E', margin: '4px 0 2px' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--income)', margin: '4px 0 2px' }}>
                     ₹{savingsTotal.toLocaleString('en-IN')}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#94A3B8', lineHeight: 1.3 }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                     Emergency reserve & Wealth growth
                   </div>
                 </div>
@@ -2025,19 +2025,19 @@ export default function BudgetPlanner() {
 
               {/* Recommended Category Breakdown List */}
               <div style={{ marginBottom: '20px' }}>
-                <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: '#FFFFFF', margin: '0 0 10px 0' }}>
+                <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 10px 0' }}>
                   Suggested Category Limits
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
                   {[
-                    { name: 'Food & Dining', pct: '18%', amt: Math.round(previewIncome * 0.18), icon: Utensils, color: '#D49D4F' },
+                    { name: 'Food & Dining', pct: '18%', amt: Math.round(previewIncome * 0.18), icon: Utensils, color: 'var(--gold-text)' },
                     { name: 'Rent & Housing', pct: '14%', amt: Math.round(previewIncome * 0.14), icon: Home, color: '#A67B38' },
                     { name: 'Transport & Fuel', pct: '10%', amt: Math.round(previewIncome * 0.10), icon: Car, color: '#3B82F6' },
                     { name: 'Utilities & Bills', pct: '8%', amt: Math.round(previewIncome * 0.08), icon: Zap, color: '#F59E0B' },
                     { name: 'Shopping & Gear', pct: '10%', amt: Math.round(previewIncome * 0.10), icon: ShoppingBag, color: '#EC4899' },
-                    { name: 'Health & Fitness', pct: '7%', amt: Math.round(previewIncome * 0.07), icon: HeartPulse, color: '#10B981' },
+                    { name: 'Health & Fitness', pct: '7%', amt: Math.round(previewIncome * 0.07), icon: HeartPulse, color: 'var(--income)' },
                     { name: 'Entertainment', pct: '7%', amt: Math.round(previewIncome * 0.07), icon: Film, color: '#8B5CF6' },
-                    { name: 'Other Discretionary', pct: '6%', amt: Math.round(previewIncome * 0.06), icon: MoreHorizontal, color: '#6B7280' },
+                    { name: 'Other Discretionary', pct: '6%', amt: Math.round(previewIncome * 0.06), icon: MoreHorizontal, color: 'var(--text-muted)' },
                   ].map((cat, idx) => {
                     const IconComp = cat.icon;
                     return (
@@ -2047,15 +2047,15 @@ export default function BudgetPlanner() {
                         justifyContent: 'space-between',
                         padding: '8px 12px',
                         borderRadius: '10px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                        border: '1px solid rgba(255, 255, 255, 0.04)'
+                        backgroundColor: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)'
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <IconComp size={15} color={cat.color} />
-                          <span style={{ fontSize: '0.82rem', color: '#E2E8F0', fontWeight: 500 }}>{cat.name}</span>
+                          <span style={{ fontSize: '0.82rem', color: 'var(--text-primary)', fontWeight: 500 }}>{cat.name}</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#FFFFFF' }}>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                             ₹{cat.amt.toLocaleString('en-IN')}
                           </span>
                           <span style={{ fontSize: '0.74rem', color: cat.color, fontWeight: 700 }}>
@@ -2078,9 +2078,9 @@ export default function BudgetPlanner() {
                   style={{
                     flex: '1 1 120px',
                     height: '46px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    color: '#94A3B8',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    backgroundColor: 'var(--bg-muted)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '12px',
                     fontWeight: 600,
                     cursor: 'pointer'
@@ -2098,9 +2098,9 @@ export default function BudgetPlanner() {
                   style={{
                     flex: '1 1 150px',
                     height: '46px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#FFFFFF',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    backgroundColor: 'var(--bg-muted)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -2121,7 +2121,7 @@ export default function BudgetPlanner() {
                     flex: '2 1 200px',
                     height: '46px',
                     backgroundColor: 'var(--primary-gold)',
-                    color: '#0B0B0F',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '12px',
                     fontWeight: 700,

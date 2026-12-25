@@ -24,7 +24,6 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
   const userEmail = localStorage.getItem('mr_kanaku_user_email') || '';
   const avatarLetter = (userName || userEmail || 'U').trim().charAt(0).toUpperCase() || 'U';
 
-  // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (notifRef.current && !notifRef.current.contains(event.target)) {
@@ -45,7 +44,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
       desc: '₹4,250.00 received from MR Wealth Fund',
       time: '10m ago',
       icon: ArrowUpRight,
-      color: '#10B981'
+      color: 'var(--income)'
     },
     {
       id: 2,
@@ -53,7 +52,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
       desc: 'You have reached 80% of your Dining limit',
       time: '2h ago',
       icon: AlertTriangle,
-      color: '#F59E0B'
+      color: 'var(--warning)'
     },
     {
       id: 3,
@@ -61,7 +60,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
       desc: '2FA biometric authenticated successfully',
       time: '1d ago',
       icon: ShieldCheck,
-      color: '#DFA752'
+      color: 'var(--gold-text)'
     }
   ];
 
@@ -84,11 +83,11 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
             onClick={() => navigate('/dashboard')}
           >
             <span className="text-gradient">MR</span>
-            <span style={{ color: '#FFFFFF' }}>Kanaku</span>
+            <span style={{ color: 'var(--text-primary)' }}>Kanaku</span>
           </span>
         </div>
 
-        {/* Right Section: Notifications, Profile, Logout */}
+        {/* Right Section: Notifications, Profile, Logout (no theme toggle here) */}
         <div className="app-navbar-actions">
           {/* Notifications Button & Dropdown */}
           <div style={{ position: 'relative' }} ref={notifRef}>
@@ -102,7 +101,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
               aria-label="Notifications"
             >
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <Bell size={17} color="#DFA752" />
+                <Bell size={17} color="var(--gold-text)" />
                 <span style={{
                   position: 'absolute',
                   top: -2,
@@ -110,8 +109,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                   width: '7px',
                   height: '7px',
                   borderRadius: '50%',
-                  background: '#DFA752',
-                  boxShadow: '0 0 6px #DFA752'
+                  background: 'var(--gold)'
                 }} />
               </div>
               <span className="navbar-btn-label">Notifications</span>
@@ -119,12 +117,12 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
 
             {notificationsOpen && (
               <div className="navbar-dropdown navbar-dropdown-notif">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                  <span style={{ fontSize: '14px', fontWeight: '700', color: '#FFF' }}>Recent Activity</span>
-                  <span style={{ fontSize: '11px', color: 'var(--primary-gold)', cursor: 'pointer', fontWeight: '600' }}>Mark all read</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
+                  <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>Recent Activity</span>
+                  <span style={{ fontSize: '11px', color: 'var(--gold-text)', cursor: 'pointer', fontWeight: 600 }}>Mark all read</span>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {dummyNotifications.map((notif) => {
                     const NIcon = notif.icon;
                     return (
@@ -133,15 +131,15 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                         gap: '12px',
                         padding: '10px',
                         borderRadius: '10px',
-                        background: 'rgba(255, 255, 255, 0.03)',
-                        border: '1px solid rgba(255, 255, 255, 0.04)',
+                        background: 'var(--bg-card-subtle)',
+                        border: '1px solid var(--border-color)',
                         alignItems: 'flex-start'
                       }}>
                         <div style={{
                           width: '28px',
                           height: '28px',
                           borderRadius: '8px',
-                          background: `${notif.color}18`,
+                          background: 'var(--bg-muted)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -151,10 +149,10 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontSize: '12.5px', fontWeight: '600', color: '#F1F5F9' }}>{notif.title}</span>
-                            <span style={{ fontSize: '10px', color: '#64748B', flexShrink: 0 }}>{notif.time}</span>
+                            <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-primary)' }}>{notif.title}</span>
+                            <span style={{ fontSize: '10px', color: 'var(--text-muted)', flexShrink: 0 }}>{notif.time}</span>
                           </div>
-                          <p style={{ fontSize: '11.5px', color: '#94A3B8', margin: '3px 0 0', lineHeight: '1.4' }}>{notif.desc}</p>
+                          <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '3px 0 0', lineHeight: 1.4 }}>{notif.desc}</p>
                         </div>
                       </div>
                     );
@@ -179,14 +177,13 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                 width: '28px',
                 height: '28px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #FBE4A8 0%, #DFA752 100%)',
-                color: '#0B0B0F',
+                background: 'var(--gold)',
+                color: 'var(--gold-btn-text)',
                 fontSize: '13px',
-                fontWeight: '800',
+                fontWeight: 800,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 2px 8px rgba(223, 167, 82, 0.35)',
                 flexShrink: 0
               }}>
                 {avatarLetter}
@@ -196,7 +193,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
               </span>
               <ChevronDown
                 size={15}
-                color="#94A3B8"
+                color="var(--text-secondary)"
                 className="navbar-btn-label"
                 style={{ transform: profileOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
               />
@@ -204,11 +201,11 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
 
             {profileOpen && (
               <div className="navbar-dropdown navbar-dropdown-profile">
-                <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#FFF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {userName}
                   </div>
-                  <div style={{ fontSize: '11px', color: 'var(--primary-gold)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--gold-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {userEmail || 'MR Kanaku Account'}
                   </div>
                 </div>
@@ -216,51 +213,19 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
                   <button
                     type="button"
+                    className="navbar-dropdown-item"
                     onClick={() => { setProfileOpen(false); navigate('/profile'); }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      background: 'transparent',
-                      border: 'none',
-                      color: '#E2E8F0',
-                      fontSize: '13px',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      transition: 'background 0.2s'
-                    }}
-                    onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)'}
-                    onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
                   >
-                    <User size={15} color="#DFA752" />
+                    <User size={15} color="var(--gold-text)" />
                     <span>My Profile</span>
                   </button>
 
                   <button
                     type="button"
+                    className="navbar-dropdown-item"
                     onClick={() => { setProfileOpen(false); navigate('/settings'); }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      background: 'transparent',
-                      border: 'none',
-                      color: '#E2E8F0',
-                      fontSize: '13px',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      transition: 'background 0.2s'
-                    }}
-                    onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)'}
-                    onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
                   >
-                    <Settings size={15} color="#DFA752" />
+                    <Settings size={15} color="var(--gold-text)" />
                     <span>Account Settings</span>
                   </button>
                 </div>

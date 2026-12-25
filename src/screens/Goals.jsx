@@ -55,7 +55,7 @@ function GoalIconRenderer({ iconName, size = 20, color = 'var(--primary-gold)' }
 }
 
 // Dynamic Amount auto-scaling component to prevent overflow
-function DynamicGoalAmount({ amount, color = '#FFFFFF', maxFontSize = 1.35, minFontSize = 0.85 }) {
+function DynamicGoalAmount({ amount, color = 'var(--text-primary)', maxFontSize = 1.35, minFontSize = 0.85 }) {
   const containerRef = useRef(null);
   const textRef = useRef(null);
   const [fontSize, setFontSize] = useState(`${maxFontSize}rem`);
@@ -114,7 +114,7 @@ function DynamicGoalAmount({ amount, color = '#FFFFFF', maxFontSize = 1.35, minF
           lineHeight: 1.15,
           display: 'inline-block',
           letterSpacing: '-0.02em',
-          fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           fontVariantNumeric: 'tabular-nums',
           fontFeatureSettings: "'tnum' 1, 'cv01' 1, 'cv02' 1",
           transition: 'font-size 0.15s ease'
@@ -200,23 +200,23 @@ export default function Goals() {
     const progress = (current / target) * 100;
 
     if (current >= target) {
-      return { label: 'Completed', color: '#22C55E', icon: Trophy, bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' };
+      return { label: 'Completed', color: 'var(--income)', icon: Trophy, bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' };
     }
 
     if (goal.targetDate) {
       const targetDate = new Date(goal.targetDate);
       const now = new Date();
       if (targetDate < now && current < target) {
-        return { label: 'Behind', color: '#EF4444', icon: AlertTriangle, bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' };
+        return { label: 'Behind', color: 'var(--expense)', icon: AlertTriangle, bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' };
       }
     }
 
     if (progress >= 40) {
-      return { label: 'On Track', color: '#22C55E', icon: CheckCircle2, bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' };
+      return { label: 'On Track', color: 'var(--income)', icon: CheckCircle2, bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' };
     } else if (progress >= 20) {
       return { label: 'Needs Attention', color: '#F59E0B', icon: AlertCircle, bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.3)' };
     } else {
-      return { label: 'Behind', color: '#EF4444', icon: AlertTriangle, bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' };
+      return { label: 'Behind', color: 'var(--expense)', icon: AlertTriangle, bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' };
     }
   };
 
@@ -398,7 +398,7 @@ export default function Goals() {
           <h2 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)', margin: 0, marginBottom: '4px' }}>
             Goals
           </h2>
-          <p style={{ margin: 0, fontSize: '0.95rem', color: '#94A3B8' }}>
+          <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)' }}>
             Turn your dreams into plans
           </p>
         </div>
@@ -411,7 +411,7 @@ export default function Goals() {
             fontSize: '0.95rem',
             fontWeight: 700,
             background: 'linear-gradient(135deg, #F4CE64 0%, #D49D4F 100%)',
-            color: '#000000',
+            color: 'var(--gold-btn-text)',
             border: 'none',
             borderRadius: '10px',
             display: 'flex',
@@ -435,7 +435,7 @@ export default function Goals() {
           padding: '24px 28px',
           marginBottom: '36px',
           border: '1px solid rgba(212, 157, 79, 0.22)',
-          boxShadow: '0 12px 36px rgba(0, 0, 0, 0.45)',
+          boxShadow: 'var(--shadow-card)',
           width: '100%',
           boxSizing: 'border-box'
         }}
@@ -464,10 +464,10 @@ export default function Goals() {
               <Target size={20} color="var(--primary-gold)" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: '0.8rem', color: '#94A3B8', fontWeight: 500, display: 'block' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>
                 Total Goals
               </span>
-              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                 {summary.totalGoals}
               </div>
             </div>
@@ -489,11 +489,11 @@ export default function Goals() {
               <Wallet size={20} color="var(--primary-gold)" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: '0.8rem', color: '#94A3B8', fontWeight: 500, display: 'block' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>
                 Total Target Amount
               </span>
               <div style={{ width: '100%' }}>
-                <DynamicGoalAmount amount={summary.totalTargetAmount} color="#FFFFFF" maxFontSize={1.35} minFontSize={0.85} />
+                <DynamicGoalAmount amount={summary.totalTargetAmount} color="var(--text-primary)" maxFontSize={1.35} minFontSize={0.85} />
               </div>
             </div>
           </div>
@@ -514,7 +514,7 @@ export default function Goals() {
               <TrendingUp size={20} color="#22C55E" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: '0.8rem', color: '#94A3B8', fontWeight: 500, display: 'block' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>
                 Total Saved
               </span>
               <div style={{ width: '100%' }}>
@@ -539,7 +539,7 @@ export default function Goals() {
               <Clock size={20} color="#F59E0B" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: '0.8rem', color: '#94A3B8', fontWeight: 500, display: 'block' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>
                 Total Remaining
               </span>
               <div style={{ width: '100%' }}>
@@ -564,10 +564,10 @@ export default function Goals() {
               <Trophy size={20} color="var(--primary-gold)" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: '0.8rem', color: '#94A3B8', fontWeight: 500, display: 'block' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>
                 Completed Goals
               </span>
-              <div className="font-numeric" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#22C55E', letterSpacing: '-0.02em', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
+              <div className="font-numeric" style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--income)', letterSpacing: '-0.02em', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
                 {summary.completedGoals}
               </div>
             </div>
@@ -587,7 +587,7 @@ export default function Goals() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#FFFFFF' }}>
+          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
             Your Goals
           </h3>
           <span style={{
@@ -605,18 +605,18 @@ export default function Goals() {
 
         {/* Sort By Dropdown */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
-          <span style={{ fontSize: '0.82rem', color: '#94A3B8', fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0 }}>Sort by:</span>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0 }}>Sort by:</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             style={{
               width: 'auto',
               minWidth: '170px',
-              backgroundColor: '#161922',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
               borderRadius: '8px',
               padding: '6px 12px',
-              color: '#F3F4F6',
+              color: 'var(--text-primary)',
               fontSize: '0.85rem',
               fontWeight: 600,
               outline: 'none',
@@ -658,8 +658,8 @@ export default function Goals() {
           }}>
             <Target size={30} color="var(--primary-gold)" />
           </div>
-          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', color: '#FFFFFF' }}>No goals created yet</h3>
-          <p style={{ margin: '0 0 20px 0', fontSize: '0.9rem', color: '#94A3B8', maxWidth: '380px', marginInline: 'auto' }}>
+          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', color: 'var(--text-primary)' }}>No goals created yet</h3>
+          <p style={{ margin: '0 0 20px 0', fontSize: '0.9rem', color: 'var(--text-secondary)', maxWidth: '380px', marginInline: 'auto' }}>
             Set a target for your gaming PC, dream vacation, or emergency fund to start tracking your progress.
           </p>
           <button
@@ -670,7 +670,7 @@ export default function Goals() {
               fontSize: '0.92rem',
               fontWeight: 700,
               background: 'linear-gradient(135deg, #F4CE64 0%, #D49D4F 100%)',
-              color: '#000000',
+              color: 'var(--gold-btn-text)',
               border: 'none',
               borderRadius: '10px'
             }}
@@ -702,7 +702,7 @@ export default function Goals() {
                 style={{
                   borderRadius: '16px',
                   padding: '22px 24px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--border-color)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -716,7 +716,7 @@ export default function Goals() {
                   e.currentTarget.style.borderColor = 'rgba(212, 157, 79, 0.35)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.borderColor = 'var(--border-color)';
                 }}
               >
                 {/* Top Row: Icon + Name & Category + Three-dot Menu */}
@@ -742,7 +742,7 @@ export default function Goals() {
                           margin: 0,
                           fontSize: '1.12rem',
                           fontWeight: 700,
-                          color: '#FFFFFF',
+                          color: 'var(--text-primary)',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis'
@@ -751,7 +751,7 @@ export default function Goals() {
                       >
                         {goal.name}
                       </h4>
-                      <span style={{ fontSize: '0.8rem', color: '#94A3B8', fontWeight: 500, display: 'block', marginTop: '2px' }}>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block', marginTop: '2px' }}>
                         {goal.category || 'Goal'}
                       </span>
                     </div>
@@ -766,10 +766,10 @@ export default function Goals() {
                         setActiveMenuId(isMenuOpen ? null : goal.id);
                       }}
                       style={{
-                        background: 'rgba(255, 255, 255, 0.05)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        background: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)',
                         borderRadius: '8px',
-                        color: '#94A3B8',
+                        color: 'var(--text-secondary)',
                         padding: '6px',
                         cursor: 'pointer',
                         display: 'flex',
@@ -792,13 +792,13 @@ export default function Goals() {
                           top: '100%',
                           right: 0,
                           marginTop: '6px',
-                          backgroundColor: '#161922',
+                          backgroundColor: 'var(--bg-card)',
                           border: '1px solid rgba(212, 157, 79, 0.3)',
                           borderRadius: '10px',
                           padding: '6px',
                           zIndex: 50,
                           minWidth: '130px',
-                          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6)'
+                          boxShadow: 'var(--shadow-card)'
                         }}
                       >
                         <button
@@ -812,7 +812,7 @@ export default function Goals() {
                             padding: '8px 10px',
                             background: 'transparent',
                             border: 'none',
-                            color: '#F3F4F6',
+                            color: 'var(--text-primary)',
                             fontSize: '0.82rem',
                             fontWeight: 600,
                             borderRadius: '6px',
@@ -837,7 +837,7 @@ export default function Goals() {
                             padding: '8px 10px',
                             background: 'transparent',
                             border: 'none',
-                            color: '#EF4444',
+                            color: 'var(--expense)',
                             fontSize: '0.82rem',
                             fontWeight: 600,
                             borderRadius: '6px',
@@ -859,10 +859,10 @@ export default function Goals() {
                 <div style={{ marginBottom: '14px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', minWidth: 0 }}>
-                      <span className="font-numeric" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                      <span className="font-numeric" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
                         {formatCurrency(current)}
                       </span>
-                      <span className="font-numeric" style={{ fontSize: '0.9rem', color: '#64748B', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                      <span className="font-numeric" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         / {formatCurrency(target)}
                       </span>
                     </div>
@@ -875,7 +875,7 @@ export default function Goals() {
                   <div style={{
                     width: '100%',
                     height: '7px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    backgroundColor: 'var(--bg-muted)',
                     borderRadius: '4px',
                     overflow: 'hidden'
                   }}>
@@ -894,26 +894,26 @@ export default function Goals() {
                 {/* Goal Info Row: Target Date, Remaining, Monthly Req */}
                 <div style={{
                   padding: '12px 14px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
+                  backgroundColor: 'var(--bg-muted)',
                   borderRadius: '10px',
-                  border: '1px solid rgba(255, 255, 255, 0.05)',
+                  border: '1px solid var(--border-color)',
                   marginBottom: '16px'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#94A3B8', fontWeight: 500 }}>Target Date</span>
-                    <span style={{ fontSize: '0.82rem', color: '#FFFFFF', fontWeight: 600 }}>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Target Date</span>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-primary)', fontWeight: 600 }}>
                       {formatDateDisplay(goal.targetDate)}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: monthlyReq > 0 ? '6px' : 0 }}>
-                    <span style={{ fontSize: '0.78rem', color: '#94A3B8', fontWeight: 500 }}>Remaining</span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Remaining</span>
                     <span className="font-numeric" style={{ fontSize: '0.82rem', color: remaining > 0 ? '#CBD5E1' : '#22C55E', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                       {remaining > 0 ? formatCurrency(remaining) : 'Goal Achieved!'}
                     </span>
                   </div>
                   {monthlyReq > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: '0.78rem', color: '#94A3B8', fontWeight: 500 }}>Monthly Need</span>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Monthly Need</span>
                       <span className="font-numeric" style={{ fontSize: '0.82rem', color: 'var(--primary-gold)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         {formatCurrency(monthlyReq)} / mo
                       </span>
@@ -1006,13 +1006,13 @@ export default function Goals() {
           <div
             className="glass-card animate-scale-up"
             style={{
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(212, 157, 79, 0.3)',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '480px',
               padding: '28px',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.75)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative',
               maxHeight: '90vh',
               overflowY: 'auto'
@@ -1035,10 +1035,10 @@ export default function Goals() {
                   <Target size={20} color="var(--primary-gold)" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#FFFFFF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     {editingGoal ? 'Edit Goal' : 'Create Goal'}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8' }}>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     {editingGoal ? 'Update your goal target and progress details' : 'Define a savings milestone to turn dreams into reality'}
                   </p>
                 </div>
@@ -1050,7 +1050,7 @@ export default function Goals() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#94A3B8',
+                  color: 'var(--text-secondary)',
                   cursor: 'pointer',
                   padding: '4px'
                 }}
@@ -1065,7 +1065,7 @@ export default function Goals() {
                 borderRadius: '8px',
                 backgroundColor: 'rgba(239, 68, 68, 0.15)',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#EF4444',
+                color: 'var(--expense)',
                 fontSize: '0.85rem',
                 marginBottom: '16px'
               }}>
@@ -1076,7 +1076,7 @@ export default function Goals() {
             <form onSubmit={handleSaveGoal}>
               {/* Goal Name */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Goal Name *
                 </label>
                 <input
@@ -1087,11 +1087,11 @@ export default function Goals() {
                   required
                   style={{
                     width: '100%',
-                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    backgroundColor: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '8px',
                     padding: '10px 12px',
-                    color: '#FFFFFF',
+                    color: 'var(--text-primary)',
                     fontSize: '0.95rem',
                     outline: 'none',
                     boxSizing: 'border-box'
@@ -1102,7 +1102,7 @@ export default function Goals() {
               {/* Target Amount & Current Saved Grid */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Target Amount (₹) *
                   </label>
                   <div style={{ position: 'relative' }}>
@@ -1119,11 +1119,11 @@ export default function Goals() {
                       required
                       style={{
                         width: '100%',
-                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
+                        backgroundColor: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)',
                         borderRadius: '8px',
                         padding: '10px 12px 10px 28px',
-                        color: '#FFFFFF',
+                        color: 'var(--text-primary)',
                         fontSize: '0.95rem',
                         outline: 'none',
                         boxSizing: 'border-box'
@@ -1133,11 +1133,11 @@ export default function Goals() {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Current Saved (₹)
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#22C55E', fontWeight: 700 }}>
+                    <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--income)', fontWeight: 700 }}>
                       ₹
                     </span>
                     <input
@@ -1149,11 +1149,11 @@ export default function Goals() {
                       onChange={(e) => setFormCurrentAmount(e.target.value)}
                       style={{
                         width: '100%',
-                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
+                        backgroundColor: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)',
                         borderRadius: '8px',
                         padding: '10px 12px 10px 28px',
-                        color: '#FFFFFF',
+                        color: 'var(--text-primary)',
                         fontSize: '0.95rem',
                         outline: 'none',
                         boxSizing: 'border-box'
@@ -1166,7 +1166,7 @@ export default function Goals() {
               {/* Category & Icon Picker */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Category
                   </label>
                   <select
@@ -1180,11 +1180,11 @@ export default function Goals() {
                     }}
                     style={{
                       width: '100%',
-                      backgroundColor: '#161922',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: '8px',
                       padding: '10px 12px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '0.92rem',
                       outline: 'none',
                       cursor: 'pointer',
@@ -1200,7 +1200,7 @@ export default function Goals() {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Icon
                   </label>
                   <select
@@ -1208,11 +1208,11 @@ export default function Goals() {
                     onChange={(e) => setFormIcon(e.target.value)}
                     style={{
                       width: '100%',
-                      backgroundColor: '#161922',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: '8px',
                       padding: '10px 12px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '0.92rem',
                       outline: 'none',
                       cursor: 'pointer',
@@ -1235,7 +1235,7 @@ export default function Goals() {
 
               {/* Target Date */}
               <div style={{ marginBottom: '24px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Target Date *
                 </label>
                 <input
@@ -1245,11 +1245,11 @@ export default function Goals() {
                   required
                   style={{
                     width: '100%',
-                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    backgroundColor: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: '8px',
                     padding: '10px 12px',
-                    color: '#FFFFFF',
+                    color: 'var(--text-primary)',
                     fontSize: '0.95rem',
                     colorScheme: 'dark',
                     outline: 'none',
@@ -1276,7 +1276,7 @@ export default function Goals() {
                     fontSize: '0.9rem',
                     fontWeight: 700,
                     background: 'linear-gradient(135deg, #F4CE64 0%, #D49D4F 100%)',
-                    color: '#000000',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '8px',
                     cursor: 'pointer'
@@ -1312,13 +1312,13 @@ export default function Goals() {
           <div
             className="glass-card animate-scale-up"
             style={{
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(212, 157, 79, 0.3)',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '430px',
               padding: '28px',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.75)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -1339,10 +1339,10 @@ export default function Goals() {
                   <TrendingUp size={20} color="#22C55E" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#FFFFFF' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     Add Money
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8' }}>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     {addMoneyModalGoal.name}
                   </p>
                 </div>
@@ -1354,7 +1354,7 @@ export default function Goals() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#94A3B8',
+                  color: 'var(--text-secondary)',
                   cursor: 'pointer',
                   padding: '4px'
                 }}
@@ -1367,18 +1367,18 @@ export default function Goals() {
             <div style={{
               padding: '14px',
               borderRadius: '10px',
-              backgroundColor: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'var(--bg-muted)',
+              border: '1px solid var(--border-color)',
               marginBottom: '20px'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ fontSize: '0.82rem', color: '#94A3B8' }}>Current Saved</span>
-                <span className="font-numeric" style={{ fontSize: '0.9rem', fontWeight: 700, color: '#FFFFFF', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Current Saved</span>
+                <span className="font-numeric" style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
                   {formatCurrency(addMoneyModalGoal.currentAmount)}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.82rem', color: '#94A3B8' }}>Target Goal</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Target Goal</span>
                 <span className="font-numeric" style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--primary-gold)', fontVariantNumeric: 'tabular-nums' }}>
                   {formatCurrency(addMoneyModalGoal.targetAmount)}
                 </span>
@@ -1388,7 +1388,7 @@ export default function Goals() {
             <form onSubmit={handleConfirmAddMoney}>
               {/* Amount to Add */}
               <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#CBD5E1', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
                   Amount to Add (₹) *
                 </label>
                 <div style={{ position: 'relative' }}>
@@ -1406,11 +1406,11 @@ export default function Goals() {
                     required
                     style={{
                       width: '100%',
-                      backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                      backgroundColor: 'var(--bg-muted)',
                       border: '1px solid rgba(212, 157, 79, 0.35)',
                       borderRadius: '10px',
                       padding: '12px 14px 12px 34px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       fontSize: '1.1rem',
                       fontWeight: 600,
                       outline: 'none',
@@ -1422,7 +1422,7 @@ export default function Goals() {
 
               {/* Quick Select Chips */}
               <div style={{ marginBottom: '24px' }}>
-                <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748B', marginBottom: '8px', fontWeight: 500 }}>
+                <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 500 }}>
                   Quick add presets:
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -1433,8 +1433,8 @@ export default function Goals() {
                       onClick={() => setAmountToAdd(preset.toString())}
                       className="font-numeric"
                       style={{
-                        background: amountToAdd === preset.toString() ? 'rgba(212, 157, 79, 0.25)' : 'rgba(255, 255, 255, 0.05)',
-                        border: amountToAdd === preset.toString() ? '1px solid var(--primary-gold)' : '1px solid rgba(255, 255, 255, 0.1)',
+                        background: amountToAdd === preset.toString() ? 'rgba(212, 157, 79, 0.25)' : 'var(--border-color)',
+                        border: amountToAdd === preset.toString() ? '1px solid var(--primary-gold)' : '1px solid var(--border-color)',
                         borderRadius: '6px',
                         color: amountToAdd === preset.toString() ? 'var(--primary-gold)' : '#CBD5E1',
                         padding: '4px 10px',
@@ -1469,7 +1469,7 @@ export default function Goals() {
                     fontSize: '0.9rem',
                     fontWeight: 700,
                     background: 'linear-gradient(135deg, #F4CE64 0%, #D49D4F 100%)',
-                    color: '#000000',
+                    color: 'var(--gold-btn-text)',
                     border: 'none',
                     borderRadius: '8px',
                     cursor: 'pointer'
@@ -1505,13 +1505,13 @@ export default function Goals() {
           <div
             className="glass-card animate-scale-up"
             style={{
-              backgroundColor: '#121217',
+              backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(239, 68, 68, 0.3)',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '400px',
               padding: '28px',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.75)',
+              boxShadow: 'var(--shadow-card)',
               position: 'relative'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -1529,13 +1529,13 @@ export default function Goals() {
               }}>
                 <Trash2 size={20} color="#EF4444" />
               </div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#FFFFFF' }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 Delete Goal?
               </h3>
             </div>
 
-            <p style={{ margin: '0 0 24px 0', fontSize: '0.9rem', color: '#94A3B8', lineHeight: 1.5 }}>
-              Are you sure you want to delete <strong style={{ color: '#FFFFFF' }}>"{deleteConfirmGoal.name}"</strong>? This action cannot be undone.
+            <p style={{ margin: '0 0 24px 0', fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Are you sure you want to delete <strong style={{ color: 'var(--text-primary)' }}>"{deleteConfirmGoal.name}"</strong>? This action cannot be undone.
             </p>
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
