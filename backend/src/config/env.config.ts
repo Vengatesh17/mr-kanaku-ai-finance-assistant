@@ -18,7 +18,7 @@ for (const envPath of candidatePaths) {
 }
 
 // Fallback in case none existed
-if (!process.env.GEMINI_API_KEY) {
+if (!process.env.MONGODB_URI && !process.env.GEMINI_API_KEY) {
   dotenv.config();
 }
 
@@ -26,7 +26,9 @@ export const config = {
   port: parseInt(process.env.PORT || '5000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-  mongoUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/my-finance',
+  mongoUri: (process.env.MONGODB_URI || '').trim(),
+  mongoDbName: (process.env.MONGODB_DB_NAME || 'mrkanaku').trim(),
+  jwtSecret: (process.env.JWT_SECRET || '').trim(),
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   twelveDataApiKey: process.env.TWELVE_DATA_API_KEY || ''
 };

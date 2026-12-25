@@ -1,8 +1,14 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 
 export const getHealth = (_req: Request, res: Response) => {
+  const isConnected = mongoose.connection.readyState === 1;
   res.status(200).json({
     success: true,
-    message: 'My Finance backend is running'
+    message: 'My Finance backend is running',
+    database: {
+      connected: isConnected,
+      name: isConnected ? mongoose.connection.name : null
+    }
   });
 };

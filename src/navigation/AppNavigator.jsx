@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import IntroScreen from '../screens/IntroScreen';
 import Login from '../screens/Login';
 import Register from '../screens/Register';
@@ -17,6 +17,10 @@ import Sidebar from '../components/Sidebar';
 import bgImage from '../assets/bg-mr-kanaku.png';
 
 export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
+  const location = useLocation();
+  const isPublicRoute = ['/', '/login', '/register'].includes(location.pathname);
+  const showAppShell = isAuthenticated && !isPublicRoute;
+
   return (
     <div className="app-layout-wrapper" style={{ position: 'relative', minHeight: '100vh', width: '100%' }}>
       {/* Global Fixed Background */}
@@ -43,11 +47,11 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
       />
 
       {/* Fixed Full-Height Left Sidebar */}
-      {isAuthenticated && <Sidebar />}
+      {showAppShell && <Sidebar />}
 
       {/* Main Content Area with left margin offsetting the fixed sidebar */}
       <div
-        className={isAuthenticated ? "app-main-content-wrapper" : "flex flex-col flex-1 min-w-0 w-full"}
+        className={showAppShell ? "app-main-content-wrapper" : "flex flex-col flex-1 min-w-0 w-full"}
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -59,7 +63,7 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
           background: 'transparent'
         }}
       >
-        {isAuthenticated && <Navbar onLogout={onLogout} />}
+        {showAppShell && <Navbar onLogout={onLogout} />}
 
         <main style={{
           flex: 1,

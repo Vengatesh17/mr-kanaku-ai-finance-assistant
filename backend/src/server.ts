@@ -2,7 +2,8 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import { config } from './config/env.config.js';
-import { connectDatabase } from './config/database.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
+import authRoutes from './routes/auth.routes.js';
 import apiRouter from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
@@ -33,7 +34,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-User-Id', 'X-User-Email']
   })
 );
 
@@ -45,6 +46,7 @@ app.use(express.urlencoded({ extended: true }));
 // API Routes
 // ==========================================
 
+app.use('/api/auth', authRoutes);
 app.use('/api', apiRouter);
 
 // ==========================================
@@ -62,18 +64,15 @@ const PORT = config.port;
 
 const startServer = async () => {
   try {
-    // 1. Attempt MongoDB connection (non-fatal if offline/unreachable)
-    try {
-      await connectDatabase();
-    } catch (err: any) {
-      console.warn('⚠️ Starting without database connection:', err?.message || err);
-    }
+    // 1. Connect to MongoDB Atlas before starting HTTP server
+    await connectDatabase();
 
-    // 2. Start Express HTTP Server
+    // 2. Start Express HTTP Server only after MongoDB connects successfully
     const server = app.listen(PORT, () => {
       console.log(`==========================================`);
       console.log(`🚀 MR Kanaku Finance Backend Server Running`);
       console.log(`📡 Port: ${PORT}`);
+      console.log(`🗄️ Database: ${mongoose.connection.name}`);
       console.log(`🌐 Environment: ${config.nodeEnv}`);
       console.log(`🩺 Health Check: http://localhost:${PORT}/api/health`);
       console.log(`🤖 AI Advisor: ${config.geminiApiKey ? '✅ Gemini API Configured' : '❌ Missing GEMINI_API_KEY'}`);
@@ -86,7 +85,7 @@ const startServer = async () => {
       server.close(async () => {
         console.log('HTTP server closed.');
         try {
-          await mongoose.connection.close();
+          await disconnectDatabase();
           console.log('MongoDB connection closed.');
         } catch (err) {
           console.error('Error closing MongoDB connection:', err);
@@ -98,7 +97,7 @@ const startServer = async () => {
     process.on('SIGTERM', () => handleShutdown('SIGTERM'));
     process.on('SIGINT', () => handleShutdown('SIGINT'));
   } catch (error) {
-    console.error('❌ Failed to start server:', error);
+    console.error('❌ Server startup aborted:', error instanceof Error ? error.message : error);
     process.exit(1);
   }
 };

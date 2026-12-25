@@ -1,3 +1,5 @@
+export { User } from './user.model.js';
+export type { IUser } from './user.model.js';
 export { Transaction } from './transaction.model.js';
 export type { ITransaction, TransactionType } from './transaction.model.js';
 export { Budget } from './budget.model.js';

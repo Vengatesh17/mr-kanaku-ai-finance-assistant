@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, 
@@ -7,8 +7,30 @@ import {
   Eye, 
   EyeOff, 
   Check,
-  X
+  X,
+  AlertCircle,
+  Clock
 } from 'lucide-react';
+import { authService } from '../services/authService';
+
+const getLockStorageKey = (email) =>
+  `mr_kanaku_login_lock_${String(email || '').trim().toLowerCase()}`;
+
+const formatCountdown = (seconds) => {
+  const safe = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+};
+
+const formatLockMessage = (seconds) => {
+  const safe = Math.max(1, Math.ceil(seconds));
+  if (safe < 60) {
+    return `Too many failed attempts. Try again in ${safe} second${safe === 1 ? '' : 's'}.`;
+  }
+  const mins = Math.ceil(safe / 60);
+  return `Too many failed attempts. Try again in ${mins} minute${mins === 1 ? '' : 's'}.`;
+};
 
 export default function Login({ onLogin }) {
   const navigate = useNavigate();
@@ -17,27 +39,109 @@ export default function Login({ onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [lockUntilMs, setLockUntilMs] = useState(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetSent, setResetSent] = useState(false);
 
-  const handleSubmit = (e) => {
+  const isLocked = remainingSeconds > 0;
+
+  const clearLockDisplay = useCallback((targetEmail) => {
+    setLockUntilMs(null);
+    setRemainingSeconds(0);
+    if (targetEmail) {
+      try {
+        localStorage.removeItem(getLockStorageKey(targetEmail));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, []);
+
+  // Restore display-only countdown for the typed email after refresh
+  useEffect(() => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized) {
+      setLockUntilMs(null);
+      setRemainingSeconds(0);
+      return;
+    }
+    try {
+      const saved = Number(localStorage.getItem(getLockStorageKey(normalized)) || '0');
+      const now = Date.now();
+      if (Number.isFinite(saved) && saved > now) {
+        setLockUntilMs(saved);
+        setRemainingSeconds(Math.ceil((saved - now) / 1000));
+      } else {
+        localStorage.removeItem(getLockStorageKey(normalized));
+        setLockUntilMs(null);
+        setRemainingSeconds(0);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [email]);
+
+  // Live 1-second countdown timer; auto-enables login button when expired
+  useEffect(() => {
+    if (!lockUntilMs) return;
+
+    const tick = () => {
+      const diffSec = Math.ceil((lockUntilMs - Date.now()) / 1000);
+      if (diffSec <= 0) {
+        clearLockDisplay(email);
+        setError('');
+      } else {
+        setRemainingSeconds(diffSec);
+      }
+    };
+
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [lockUntilMs, email, clearLockDisplay]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLocked || loading) return;
+
+    setError('');
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      onLogin(email);
+    try {
+      const result = await authService.login({ email, password });
+      clearLockDisplay(email);
+      onLogin(result.user.email, result.user.name, result.token, result.user.id);
       navigate('/dashboard');
-    }, 700);
+    } catch (err) {
+      if (err?.status === 423 || err?.status === 429) {
+        const parsedUntil = err.lockUntil
+          ? new Date(err.lockUntil).getTime()
+          : Date.now() + Math.max(1, err.remainingSeconds || err.retryAfterSeconds || 60) * 1000;
+        const secs = Math.max(1, Math.ceil((parsedUntil - Date.now()) / 1000));
+
+        setLockUntilMs(parsedUntil);
+        setRemainingSeconds(secs);
+        setError(err.message || formatLockMessage(secs));
+
+        try {
+          if (email.trim()) {
+            localStorage.setItem(getLockStorageKey(email), String(parsedUntil));
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      } else {
+        setError(err.message || 'Invalid email or password.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSocialLogin = (provider) => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      onLogin(`${provider.toLowerCase()}@mrkanaku.com`);
-      navigate('/dashboard');
-    }, 700);
+    setError(`${provider} login is not configured yet. Please sign in with your email and password.`);
   };
 
   const handleResetSubmit = (e) => {
@@ -156,6 +260,37 @@ export default function Login({ onLogin }) {
             }}>Back</span>
           </h1>
         </div>
+
+        {/* Lockout / Error Alert Box */}
+        {(isLocked || error) && (
+          <div style={{
+            padding: '11px 14px',
+            borderRadius: '12px',
+            background: isLocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(239, 68, 68, 0.12)',
+            border: isLocked ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid rgba(239, 68, 68, 0.3)',
+            color: isLocked ? '#FCD34D' : '#F87171',
+            fontSize: '0.84rem',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '9px',
+            marginBottom: '16px',
+            lineHeight: 1.45
+          }}>
+            {isLocked ? (
+              <Clock size={17} style={{ flexShrink: 0, marginTop: '2px' }} />
+            ) : (
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', textAlign: 'left' }}>
+              <span>{isLocked ? formatLockMessage(remainingSeconds) : error}</span>
+              {isLocked && (
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#FDE68A', fontVariantNumeric: 'tabular-nums' }}>
+                  Retry available in {formatCountdown(remainingSeconds)}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Login Form */}
         <form onSubmit={handleSubmit}>
@@ -335,13 +470,15 @@ export default function Login({ onLogin }) {
           {/* Main Log In Button */}
           <button 
             type="submit" 
-            disabled={loading}
+            disabled={loading || isLocked}
             style={{
               width: '100%',
               height: '52px',
-              background: 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
-              color: '#0F0F12',
-              border: 'none',
+              background: isLocked
+                ? 'rgba(255, 255, 255, 0.08)'
+                : 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
+              color: isLocked ? '#9CA3AF' : '#0F0F12',
+              border: isLocked ? '1px solid rgba(255, 255, 255, 0.12)' : 'none',
               borderRadius: '14px',
               fontSize: '0.98rem',
               fontWeight: 700,
@@ -349,27 +486,33 @@ export default function Login({ onLogin }) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 4px 20px rgba(223, 167, 82, 0.35)',
+              cursor: (loading || isLocked) ? 'not-allowed' : 'pointer',
+              boxShadow: isLocked ? 'none' : '0 4px 20px rgba(223, 167, 82, 0.35)',
               transition: 'all 0.2s ease',
-              opacity: loading ? 0.85 : 1
+              opacity: (loading || isLocked) ? 0.85 : 1,
+              fontVariantNumeric: 'tabular-nums'
             }}
             onMouseOver={(e) => {
-              if (!loading) {
+              if (!loading && !isLocked) {
                 e.currentTarget.style.filter = 'brightness(1.08)';
                 e.currentTarget.style.transform = 'translateY(-1px)';
                 e.currentTarget.style.boxShadow = '0 6px 24px rgba(223, 167, 82, 0.45)';
               }
             }}
             onMouseOut={(e) => {
-              if (!loading) {
+              if (!loading && !isLocked) {
                 e.currentTarget.style.filter = 'none';
                 e.currentTarget.style.transform = 'translateY(0)';
                 e.currentTarget.style.boxShadow = '0 4px 20px rgba(223, 167, 82, 0.35)';
               }
             }}
           >
-            {loading ? 'Logging in...' : (
+            {loading ? 'Logging in...' : isLocked ? (
+              <>
+                <Lock size={16} />
+                <span>Locked ({formatCountdown(remainingSeconds)})</span>
+              </>
+            ) : (
               <>
                 <span>Log in</span>
                 <span style={{ fontSize: '1.1rem', fontWeight: 600 }}>→</span>

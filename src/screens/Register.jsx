@@ -9,6 +9,7 @@ import {
   EyeOff, 
   AlertCircle
 } from 'lucide-react';
+import { authService } from '../services/authService';
 
 export default function Register({ onLogin }) {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export default function Register({ onLogin }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -46,25 +47,24 @@ export default function Register({ onLogin }) {
     }
 
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (fullName) {
-        localStorage.setItem('mr_kanaku_user_name', fullName.trim());
-      }
-      onLogin(email);
+    try {
+      const result = await authService.register({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        confirmPassword
+      });
+      onLogin(result.user.email, result.user.name, result.token, result.user.id);
       navigate('/dashboard');
-    }, 700);
+    } catch (err) {
+      setError(err.message || 'Failed to create account. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSocialRegister = (provider) => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      const socialEmail = `${provider.toLowerCase()}user@mrkanaku.com`;
-      localStorage.setItem('mr_kanaku_user_name', `${provider} Member`);
-      onLogin(socialEmail);
-      navigate('/dashboard');
-    }, 700);
+    setError(`${provider} sign-up is not configured yet. Please register with your email and password.`);
   };
 
   return (
