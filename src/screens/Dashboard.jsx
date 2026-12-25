@@ -480,7 +480,7 @@ export default function Dashboard() {
           <h2 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)', margin: 0, marginBottom: '4px' }}>Dashboard</h2>
           <p style={{ margin: 0, fontSize: '0.95rem' }}>Welcome back! Here's your real-time financial overview.</p>
         </div>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="dashboard-header-actions">
           <button
             onClick={() => setAiBudgetModalOpen(true)}
             style={{
@@ -555,7 +555,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="ai-banner-actions">
           <Link
             to="/chatbot"
             style={{

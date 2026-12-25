@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import IntroScreen from '../screens/IntroScreen';
 import Login from '../screens/Login';
@@ -20,6 +20,22 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
   const location = useLocation();
   const isPublicRoute = ['/', '/login', '/register'].includes(location.pathname);
   const showAppShell = isAuthenticated && !isPublicRoute;
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Close mobile sidebar drawer automatically when navigating
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // Prevent background scrolling while mobile drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <div className="app-layout-wrapper" style={{ position: 'relative', minHeight: '100vh', width: '100%' }}>
@@ -46,8 +62,13 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
         }}
       />
 
-      {/* Fixed Full-Height Left Sidebar */}
-      {showAppShell && <Sidebar />}
+      {/* Fixed Full-Height Left Sidebar (Desktop) & Slide-Out Drawer (Mobile) */}
+      {showAppShell && (
+        <Sidebar
+          isMobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
+      )}
 
       {/* Main Content Area with left margin offsetting the fixed sidebar */}
       <div
@@ -63,7 +84,13 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
           background: 'transparent'
         }}
       >
-        {showAppShell && <Navbar onLogout={onLogout} />}
+        {showAppShell && (
+          <Navbar
+            onLogout={onLogout}
+            onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+            isMobileMenuOpen={mobileMenuOpen}
+          />
+        )}
 
         <main style={{
           flex: 1,
