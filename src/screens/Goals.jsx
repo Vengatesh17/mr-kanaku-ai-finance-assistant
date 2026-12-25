@@ -393,7 +393,7 @@ export default function Goals() {
     <div className="container page-container animate-fade-in" style={{ paddingBottom: '70px' }}>
 
       {/* 1. PAGE HEADER */}
-      <div className="flex justify-between items-center mb-8" style={{ flexWrap: 'wrap', gap: '16px' }}>
+      <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
         <div style={{ minWidth: 0 }}>
           <h2 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)', margin: 0, marginBottom: '4px' }}>
             Goals
@@ -604,12 +604,14 @@ export default function Goals() {
         </div>
 
         {/* Sort By Dropdown */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '0.82rem', color: '#94A3B8', fontWeight: 500 }}>Sort by:</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
+          <span style={{ fontSize: '0.82rem', color: '#94A3B8', fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0 }}>Sort by:</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             style={{
+              width: 'auto',
+              minWidth: '170px',
               backgroundColor: '#161922',
               border: '1px solid rgba(255, 255, 255, 0.12)',
               borderRadius: '8px',

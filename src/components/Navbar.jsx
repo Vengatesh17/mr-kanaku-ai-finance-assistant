@@ -83,7 +83,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
             className="mobile-nav-brand"
             onClick={() => navigate('/dashboard')}
           >
-            <span className="text-gradient">MR </span>
+            <span className="text-gradient">MR</span>
             <span style={{ color: '#FFFFFF' }}>Kanaku</span>
           </span>
         </div>

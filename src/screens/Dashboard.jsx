@@ -475,7 +475,7 @@ export default function Dashboard() {
   return (
     <div className="container page-container animate-fade-in">
       {/* Top Header */}
-      <div className="flex justify-between items-center mb-6" style={{ flexWrap: 'wrap', gap: '16px' }}>
+      <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
         <div style={{ minWidth: 0 }}>
           <h2 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)', margin: 0, marginBottom: '4px' }}>Dashboard</h2>
           <p style={{ margin: 0, fontSize: '0.95rem' }}>Welcome back! Here's your real-time financial overview.</p>
