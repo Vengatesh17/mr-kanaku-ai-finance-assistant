@@ -173,12 +173,12 @@ export default function Reports() {
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
   const chartColors = {
-    grid: isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.14)',
+    grid: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.14)',
     axis: isLight ? '#64748B' : '#94A3B8',
     legend: isLight ? '#334155' : '#CBD5E1',
-    income: isLight ? '#15803D' : '#22C55E',
-    expense: isLight ? '#DC2626' : '#EF4444',
-    gold: '#D4AF37',
+    income: isLight ? '#0F766E' : '#22C55E',
+    expense: isLight ? '#B45309' : '#EF4444',
+    gold: isLight ? '#A16207' : '#D4AF37',
     pieStroke: isLight ? '#FFFFFF' : '#151A23'
   };
 
@@ -562,8 +562,8 @@ export default function Reports() {
         <div
           className="reports-card"
           style={{
-            borderColor: 'var(--expense-border)',
-            background: 'var(--expense-soft)',
+            borderColor: 'var(--error-border)',
+            background: 'var(--error-soft)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -612,7 +612,7 @@ export default function Reports() {
         <>
           {/* 1. Reports Dashboard KPI Cards */}
           <div className="reports-kpi-grid">
-            <div className="reports-card" style={{ borderTop: '2px solid rgba(34, 197, 94, 0.5)' }}>
+            <div className="reports-card" style={{ borderTop: '2px solid var(--income)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Total Income</span>
                 <div
@@ -622,7 +622,7 @@ export default function Reports() {
                     borderRadius: '10px',
                     display: 'grid',
                     placeItems: 'center',
-                    background: 'rgba(34, 197, 94, 0.14)',
+                    background: 'var(--income-soft)',
                     color: 'var(--income)'
                   }}
                 >
@@ -640,7 +640,7 @@ export default function Reports() {
               </div>
             </div>
 
-            <div className="reports-card" style={{ borderTop: '2px solid rgba(239, 68, 68, 0.5)' }}>
+            <div className="reports-card" style={{ borderTop: '2px solid var(--expense)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Total Expenses</span>
                 <div
@@ -650,7 +650,7 @@ export default function Reports() {
                     borderRadius: '10px',
                     display: 'grid',
                     placeItems: 'center',
-                    background: 'rgba(239, 68, 68, 0.14)',
+                    background: 'var(--expense-soft)',
                     color: 'var(--expense)'
                   }}
                 >
@@ -668,7 +668,7 @@ export default function Reports() {
               </div>
             </div>
 
-            <div className="reports-card" style={{ borderTop: '2px solid rgba(223, 167, 82, 0.6)' }}>
+            <div className="reports-card" style={{ borderTop: '2px solid var(--savings)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Net Savings</span>
                 <div
@@ -678,8 +678,8 @@ export default function Reports() {
                     borderRadius: '10px',
                     display: 'grid',
                     placeItems: 'center',
-                    background: 'rgba(223, 167, 82, 0.15)',
-                    color: 'var(--gold-text)'
+                    background: 'var(--savings-soft)',
+                    color: 'var(--savings)'
                   }}
                 >
                   <PiggyBank size={18} />
@@ -690,18 +690,18 @@ export default function Reports() {
                 style={{
                   fontSize: 'clamp(1.35rem, 1.9vw, 1.8rem)',
                   fontWeight: 800,
-                  color: savingsPositive ? '#F6C368' : '#F87171'
+                  color: savingsPositive ? 'var(--savings)' : 'var(--error)'
                 }}
               >
                 {formatCurrency(summary.netSavings)}
               </div>
               <div style={{ marginTop: '8px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                {savingsPositive ? <TrendingUp size={13} color="#34D399" /> : <TrendingDown size={13} color="#F87171" />}
+                {savingsPositive ? <TrendingUp size={13} color="var(--income)" /> : <TrendingDown size={13} color="var(--error)" />}
                 <span>{savingsPositive ? 'Surplus in selected period' : 'Expenses exceed income'}</span>
               </div>
             </div>
 
-            <div className="reports-card" style={{ borderTop: '2px solid rgba(59, 130, 246, 0.5)' }}>
+            <div className="reports-card" style={{ borderTop: '2px solid var(--gold)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Savings Rate</span>
                 <div
@@ -711,8 +711,8 @@ export default function Reports() {
                     borderRadius: '10px',
                     display: 'grid',
                     placeItems: 'center',
-                    background: 'rgba(59, 130, 246, 0.14)',
-                    color: '#60A5FA'
+                    background: 'var(--savings-soft)',
+                    color: 'var(--savings)'
                   }}
                 >
                   <Percent size={18} />
@@ -723,18 +723,18 @@ export default function Reports() {
                 style={{
                   fontSize: 'clamp(1.35rem, 1.9vw, 1.8rem)',
                   fontWeight: 800,
-                  color: summary.savingsRate >= 20 ? '#34D399' : summary.savingsRate >= 0 ? '#F6C368' : '#F87171'
+                  color: summary.savingsRate >= 20 ? 'var(--income)' : summary.savingsRate >= 0 ? 'var(--savings)' : 'var(--error)'
                 }}
               >
                 {Number(summary.savingsRate || 0).toFixed(1)}%
               </div>
-              <div style={{ marginTop: '8px', height: '5px', borderRadius: '999px', background: 'var(--bg-muted)', overflow: 'hidden' }}>
+              <div style={{ marginTop: '8px', height: '5px', borderRadius: '999px', background: 'var(--progress-track)', overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${Math.max(0, Math.min(100, Number(summary.savingsRate || 0)))}%`,
                     height: '100%',
                     borderRadius: '999px',
-                    background: 'linear-gradient(90deg, #DFA752 0%, #22C55E 100%)',
+                    backgroundColor: 'var(--gold)',
                     transition: 'width 0.35s ease'
                   }}
                 />
@@ -1327,11 +1327,11 @@ export default function Reports() {
                                 borderRadius: '999px',
                                 fontSize: '0.73rem',
                                 fontWeight: 700,
-                                background: isIncome ? 'rgba(34, 197, 94, 0.14)' : 'rgba(239, 68, 68, 0.14)',
-                                color: isIncome ? '#34D399' : '#FCA5A5',
+                                background: isIncome ? 'var(--income-soft)' : 'var(--expense-soft)',
+                                color: isIncome ? 'var(--income)' : 'var(--expense)',
                                 border: isIncome
-                                  ? '1px solid rgba(34, 197, 94, 0.3)'
-                                  : '1px solid rgba(239, 68, 68, 0.3)'
+                                  ? '1px solid var(--income-border)'
+                                  : '1px solid var(--expense-border)'
                               }}
                             >
                               {isIncome ? 'Income' : 'Expense'}
@@ -1344,7 +1344,7 @@ export default function Reports() {
                             style={{
                               textAlign: 'right',
                               fontWeight: 700,
-                              color: isIncome ? '#22C55E' : '#F87171',
+                              color: isIncome ? 'var(--income)' : 'var(--expense)',
                               whiteSpace: 'nowrap'
                             }}
                           >

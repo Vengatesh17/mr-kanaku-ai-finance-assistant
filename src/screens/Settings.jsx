@@ -30,8 +30,8 @@ function MiniDashboardCanvas({ mode }) {
   const bgCard = isDark ? '#151A23' : '#FFFFFF';
   const border = isDark ? '#252A34' : '#E2E8F0';
   const textBar = isDark ? '#475569' : '#CBD5E1';
-  const income = isDark ? '#22C55E' : '#15803D';
-  const expense = isDark ? '#EF4444' : '#DC2626';
+  const income = isDark ? '#22C55E' : '#0F766E';
+  const expense = isDark ? '#EF4444' : '#B45309';
   const gold = '#D4AF37';
 
   return (

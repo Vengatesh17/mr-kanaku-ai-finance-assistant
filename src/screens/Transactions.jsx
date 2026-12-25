@@ -358,7 +358,7 @@ export default function Transactions() {
         <div className="glass glass-card flex flex-col justify-between" style={{ padding: '18px 22px', minHeight: '110px' }}>
           <div className="flex justify-between items-center">
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Inflow</span>
-            <div style={{ background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)', padding: '4px', borderRadius: '6px' }}>
+            <div style={{ background: 'var(--income-soft)', border: '1px solid var(--income-border)', padding: '4px', borderRadius: '6px' }}>
               <ArrowDownLeft size={15} color="var(--success)" />
             </div>
           </div>
@@ -370,7 +370,7 @@ export default function Transactions() {
         <div className="glass glass-card flex flex-col justify-between" style={{ padding: '18px 22px', minHeight: '110px' }}>
           <div className="flex justify-between items-center">
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Outflow</span>
-            <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '4px', borderRadius: '6px' }}>
+            <div style={{ background: 'var(--expense-soft)', border: '1px solid var(--expense-border)', padding: '4px', borderRadius: '6px' }}>
               <ArrowUpRight size={15} color="var(--danger)" />
             </div>
           </div>
@@ -460,7 +460,7 @@ export default function Transactions() {
                   padding: '8px 18px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: typeFilter === 'income' ? 'rgba(34, 197, 94, 0.2)' : 'transparent',
+                  background: typeFilter === 'income' ? 'var(--income-soft)' : 'transparent',
                   color: typeFilter === 'income' ? 'var(--success)' : 'var(--text-secondary)',
                   fontWeight: typeFilter === 'income' ? 700 : 500,
                   fontSize: '0.85rem',
@@ -476,7 +476,7 @@ export default function Transactions() {
                   padding: '8px 18px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: typeFilter === 'expense' ? 'rgba(239, 68, 68, 0.2)' : 'transparent',
+                  background: typeFilter === 'expense' ? 'var(--expense-soft)' : 'transparent',
                   color: typeFilter === 'expense' ? 'var(--danger)' : 'var(--text-secondary)',
                   fontWeight: typeFilter === 'expense' ? 700 : 500,
                   fontSize: '0.85rem',
@@ -730,15 +730,15 @@ export default function Transactions() {
                         width: '42px',
                         height: '42px',
                         borderRadius: '12px',
-                        background: isIncome ? 'rgba(34, 197, 94, 0.12)' : 'rgba(212, 157, 79, 0.12)',
-                        border: isIncome ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(212, 157, 79, 0.3)',
+                        background: isIncome ? 'var(--income-soft)' : 'var(--expense-soft)',
+                        border: isIncome ? '1px solid var(--income-border)' : '1px solid var(--expense-border)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0
                       }}
                     >
-                      <Icon size={20} color={isIncome ? 'var(--success)' : 'var(--primary)'} />
+                      <Icon size={20} color={isIncome ? 'var(--income)' : 'var(--expense)'} />
                     </div>
 
                     {/* Titles and metadata */}
@@ -765,9 +765,9 @@ export default function Transactions() {
                           borderRadius: '5px',
                           fontWeight: 700,
                           textTransform: 'uppercase',
-                          background: isIncome ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                          color: isIncome ? 'var(--success)' : 'var(--danger)',
-                          border: isIncome ? '1px solid rgba(34, 197, 94, 0.25)' : '1px solid rgba(239, 68, 68, 0.25)',
+                          background: isIncome ? 'var(--income-soft)' : 'var(--expense-soft)',
+                          color: isIncome ? 'var(--income)' : 'var(--expense)',
+                          border: isIncome ? '1px solid var(--income-border)' : '1px solid var(--expense-border)',
                           flexShrink: 0
                         }}>
                           {tx.type}

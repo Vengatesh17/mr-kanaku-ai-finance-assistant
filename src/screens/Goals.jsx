@@ -454,14 +454,14 @@ export default function Goals() {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'rgba(212, 157, 79, 0.12)',
-              border: '1px solid rgba(212, 157, 79, 0.3)',
+              background: 'var(--savings-soft)',
+              border: '1px solid var(--savings-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <Target size={20} color="var(--primary-gold)" />
+              <Target size={20} color="var(--savings)" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>
@@ -504,14 +504,14 @@ export default function Goals() {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'rgba(34, 197, 94, 0.12)',
-              border: '1px solid rgba(34, 197, 94, 0.3)',
+              background: 'var(--income-soft)',
+              border: '1px solid var(--income-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <TrendingUp size={20} color="#22C55E" />
+              <TrendingUp size={20} color="var(--income)" />
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block' }}>

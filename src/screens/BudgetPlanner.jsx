@@ -681,7 +681,7 @@ export default function BudgetPlanner() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                backgroundColor: 'var(--income-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -741,7 +741,7 @@ export default function BudgetPlanner() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                backgroundColor: 'var(--expense-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -783,7 +783,7 @@ export default function BudgetPlanner() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(223, 167, 82, 0.12)',
+                backgroundColor: 'var(--savings-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'

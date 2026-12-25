@@ -521,79 +521,34 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* AI Advisor Monthly Income Analysis Banner */}
-      <div
-        className="glass glass-card animate-fade-in"
-        style={{
-          marginBottom: '28px',
-          padding: '16px 22px',
-          background: 'linear-gradient(135deg, rgba(223, 167, 82, 0.12) 0%, rgba(10, 14, 20, 0.85) 100%)',
-          border: '1px solid rgba(223, 167, 82, 0.3)',
-          borderRadius: '18px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px',
-          flexWrap: 'wrap',
-          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.3)'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
-          <AiAdvisorLogo size="md" state="active" interactive={true} />
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                AI Advisor: Monthly Income Analysis & Auto-Budgeting
-              </h4>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, background: 'rgba(34, 197, 94, 0.15)', color: 'var(--income)', padding: '2px 8px', borderRadius: '12px', border: '1px solid rgba(34, 197, 94, 0.3)' }}>
-                Real-Time Analysis Active
-              </span>
-            </div>
-            <p style={{ margin: '2px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              Analyzed Income: <strong style={{ color: 'var(--income)' }}>₹{(financials.monthlyIncome || 30000).toLocaleString('en-IN')}</strong> • AI can plan your optimal 50/30/20 category allocations with 1-click.
-            </p>
+      {/* Monthly Income Advisor Banner */}
+      <div className="advisor-banner animate-fade-in">
+        <div style={{ minWidth: 0, flex: '1 1 280px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h4 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              Monthly Income Advisor
+            </h4>
+            <span className="advisor-status-pill">
+              Real-Time Analysis Active
+            </span>
           </div>
+          <p style={{ margin: '5px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            Analyzed Income: <strong style={{ color: 'var(--savings)' }}>₹{(financials.monthlyIncome || 30000).toLocaleString('en-IN')}</strong> • Plan your optimal 50/30/20 category allocations with 1-click.
+          </p>
         </div>
 
         <div className="ai-banner-actions">
-          <Link
-            to="/chatbot"
-            style={{
-              padding: '8px 14px',
-              borderRadius: '10px',
-              background: 'var(--bg-muted)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--text-primary)',
-              textDecoration: 'none',
-              fontSize: '0.84rem',
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <Sparkles size={14} color="var(--primary-gold)" />
+          <Link to="/chatbot" className="advisor-btn-secondary">
+            <Sparkles size={14} color="var(--gold-text)" />
             <span>Ask AI Advisor</span>
           </Link>
           <button
+            type="button"
             onClick={() => setAiBudgetModalOpen(true)}
-            style={{
-              padding: '8px 18px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, var(--primary-gold), #D49D4F)',
-              color: 'var(--gold-btn-text)',
-              border: 'none',
-              fontSize: '0.84rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 4px 14px rgba(223, 167, 82, 0.3)'
-            }}
+            className="advisor-btn-primary"
           >
-            <Zap size={14} fill="#0A0D14" />
-            <span>Analyse & Plan Budget</span>
+            <Zap size={14} fill="currentColor" />
+            <span>Analyse &amp; Plan Budget</span>
           </button>
         </div>
       </div>
@@ -622,8 +577,8 @@ export default function Dashboard() {
             <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               Total Balance
             </h3>
-            <div style={{ background: 'rgba(212, 157, 79, 0.12)', border: '1px solid var(--primary-gold)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Wallet size={16} color="var(--primary-gold)" />
+            <div style={{ background: 'var(--savings-soft)', border: '1px solid var(--savings-border)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Wallet size={16} color="var(--savings)" />
             </div>
           </div>
 
@@ -631,14 +586,14 @@ export default function Dashboard() {
           <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
             <DashboardDynamicAmount 
               amount={financials.totalBalance} 
-              color={financials.totalBalance < 0 ? '#EF4444' : 'var(--text-primary)'} 
+              color={financials.totalBalance < 0 ? 'var(--error)' : 'var(--text-primary)'} 
             />
           </div>
 
           {/* Bottom Row & Bar */}
           <div style={{ width: '100%', minWidth: 0 }}>
-            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--bg-muted)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
-              <div style={{ width: '100%', height: '100%', background: 'linear-gradient(90deg, rgba(223, 167, 82, 0.4), var(--primary-gold))', borderRadius: '2px' }} />
+            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--progress-track)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
+              <div style={{ width: '100%', height: '100%', backgroundColor: 'var(--gold)', borderRadius: '2px' }} />
             </div>
             <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               Net worth based on recorded transactions
@@ -723,8 +678,8 @@ export default function Dashboard() {
                 <span>AI Plan</span>
               </button>
             </div>
-            <div style={{ background: 'rgba(34, 197, 94, 0.12)', border: '1px solid #22C55E', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <ArrowDownLeft size={16} color="#22C55E" />
+            <div style={{ background: 'var(--income-soft)', border: '1px solid var(--income-border)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <ArrowDownLeft size={16} color="var(--income)" />
             </div>
           </div>
 
@@ -732,17 +687,17 @@ export default function Dashboard() {
           <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
             <DashboardDynamicAmount 
               amount={financials.monthlyIncome} 
-              color="#22C55E" 
+              color="var(--income)" 
             />
           </div>
 
           {/* Income Progress Bar & Status */}
           <div style={{ width: '100%', minWidth: 0 }}>
-            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--bg-muted)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
+            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--progress-track)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
               <div style={{
                 width: financials.monthlyIncome > 0 ? '100%' : '0%',
                 height: '100%',
-                background: 'linear-gradient(90deg, #10B981, #22C55E)',
+                backgroundColor: 'var(--income)',
                 borderRadius: '2px',
                 transition: 'width 0.4s ease'
               }} />
@@ -793,8 +748,8 @@ export default function Dashboard() {
             <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               Monthly Expenses
             </h3>
-            <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid #EF4444', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <ArrowUpRight size={16} color="#EF4444" />
+            <div style={{ background: 'var(--expense-soft)', border: '1px solid var(--expense-border)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <ArrowUpRight size={16} color="var(--expense)" />
             </div>
           </div>
 
@@ -802,7 +757,7 @@ export default function Dashboard() {
           <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
             <DashboardDynamicAmount 
               amount={financials.monthlyExpenses} 
-              color={financials.monthlyExpenses > 0 ? '#EF4444' : 'var(--text-primary)'} 
+              color={financials.monthlyExpenses > 0 ? 'var(--expense)' : 'var(--text-primary)'} 
             />
           </div>
 
@@ -811,13 +766,13 @@ export default function Dashboard() {
             {(() => {
               const baseInc = financials.monthlyIncome > 0 ? financials.monthlyIncome : (budgetData?.monthlyIncome || 0);
               const expRatio = baseInc > 0 ? Math.min(100, Math.round((financials.monthlyExpenses / baseInc) * 100)) : (financials.monthlyExpenses > 0 ? 100 : 0);
-              let barBg = '#22C55E';
-              if (expRatio > 90) barBg = '#EF4444';
-              else if (expRatio > 70) barBg = '#F59E0B';
+              let barBg = 'var(--income)';
+              if (expRatio > 90) barBg = 'var(--error)';
+              else if (expRatio > 70) barBg = 'var(--expense)';
 
               return (
                 <>
-                  <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--bg-muted)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
+                  <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--progress-track)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
                     <div style={{
                       width: `${Math.max(4, expRatio)}%`,
                       height: '100%',
@@ -831,7 +786,7 @@ export default function Dashboard() {
                       {expRatio > 0 ? `${expRatio}% of income spent` : 'Current month recorded expenses'}
                     </span>
                     {baseInc > 0 && expRatio > 0 && (
-                      <span style={{ fontWeight: 600, color: expRatio > 90 ? '#EF4444' : '#94A3B8', flexShrink: 0, marginLeft: '8px' }}>
+                      <span style={{ fontWeight: 600, color: expRatio > 90 ? 'var(--error)' : 'var(--text-secondary)', flexShrink: 0, marginLeft: '8px' }}>
                         ₹{Math.max(0, baseInc - financials.monthlyExpenses).toLocaleString('en-IN')} left
                       </span>
                     )}
@@ -917,15 +872,15 @@ export default function Dashboard() {
                       <div style={{
                         width: '38px',
                         height: '38px',
-                        background: isIncome ? 'rgba(34, 197, 94, 0.12)' : 'rgba(212, 157, 79, 0.12)',
-                        border: isIncome ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(212, 157, 79, 0.3)',
+                        background: isIncome ? 'var(--income-soft)' : 'var(--expense-soft)',
+                        border: isIncome ? '1px solid var(--income-border)' : '1px solid var(--expense-border)',
                         borderRadius: '10px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0
                       }}>
-                        <Icon size={18} color={isIncome ? 'var(--success)' : 'var(--primary)'} />
+                        <Icon size={18} color={isIncome ? 'var(--income)' : 'var(--expense)'} />
                       </div>
                       <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                         <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'inherit' }}>
@@ -941,7 +896,7 @@ export default function Dashboard() {
                       <div style={{ 
                         fontWeight: '700', 
                         fontSize: '0.98rem', 
-                        color: isIncome ? 'var(--success)' : 'var(--danger)',
+                        color: isIncome ? 'var(--income)' : 'var(--expense)',
                         textAlign: 'right',
                         whiteSpace: 'nowrap'
                       }}>
@@ -998,10 +953,10 @@ export default function Dashboard() {
             <h3 
               style={{ 
                 margin: 0, 
-                fontSize: '1.4rem', 
+                fontSize: '1.2rem', 
                 fontWeight: 700, 
-                fontFamily: "'Playfair Display', 'DM Serif Display', Georgia, serif",
-                letterSpacing: '-0.01em',
+                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                letterSpacing: '-0.02em',
                 color: 'var(--text-primary)',
                 whiteSpace: 'nowrap'
               }}

@@ -40,6 +40,16 @@
   --expense-soft: rgba(239, 68, 68, 0.14);
   --expense-border: rgba(239, 68, 68, 0.32);
 
+  --savings: #D4AF37;
+  --savings-soft: rgba(212, 175, 55, 0.14);
+  --savings-border: rgba(212, 175, 55, 0.35);
+
+  --progress-track: rgba(255, 255, 255, 0.08);
+
+  --error: #EF4444;
+  --error-soft: rgba(239, 68, 68, 0.14);
+  --error-border: rgba(239, 68, 68, 0.35);
+
   --warning: #F59E0B;
   --warning-soft: rgba(245, 158, 11, 0.14);
   --warning-border: rgba(245, 158, 11, 0.35);
@@ -65,7 +75,7 @@
   --background: var(--bg-main);
   --surface: var(--bg-card);
   --surface-border: var(--border-color);
-  --danger: var(--expense);
+  --danger: var(--error);
   --success: var(--income);
 }
 
@@ -73,50 +83,60 @@
   --bg-main: #F5F7FA;
   --bg-card: #FFFFFF;
   --bg-card-hover: #F8FAFC;
-  --bg-card-subtle: #F1F5F9;
+  --bg-card-subtle: #F8FAFC;
   --bg-sidebar: #FFFFFF;
   --bg-navbar: #FFFFFF;
   --bg-input: #FFFFFF;
   --bg-dropdown: #FFFFFF;
   --bg-modal: #FFFFFF;
   --bg-muted: rgba(15, 23, 42, 0.04);
-  --bg-hover: rgba(15, 23, 42, 0.06);
-  --bg-active-nav: rgba(212, 175, 55, 0.15);
+  --bg-hover: rgba(15, 23, 42, 0.05);
+  --bg-active-nav: #FFFBEB;
 
   --border-color: #E2E8F0;
   --border-strong: #CBD5E1;
 
   --gold: #D4AF37;
   --gold-hover: #BF9B2A;
-  --gold-text: #946200;
-  --gold-soft: rgba(212, 175, 55, 0.15);
-  --gold-border: rgba(212, 175, 55, 0.55);
+  --gold-text: #A16207;
+  --gold-soft: #FFFBEB;
+  --gold-border: #EAD9A5;
   --gold-btn-text: #0F172A;
 
   --text-primary: #0F172A;
   --text-secondary: #64748B;
   --text-muted: #64748B;
 
-  --income: #15803D;
-  --income-soft: rgba(21, 128, 61, 0.1);
-  --income-border: rgba(21, 128, 61, 0.28);
+  --income: #0F766E;
+  --income-soft: #F0FDFA;
+  --income-border: #99F6E4;
 
-  --expense: #DC2626;
-  --expense-soft: rgba(220, 38, 38, 0.1);
-  --expense-border: rgba(220, 38, 38, 0.28);
+  --expense: #B45309;
+  --expense-soft: #FFF7ED;
+  --expense-border: #FED7AA;
+
+  --savings: #A16207;
+  --savings-soft: #FFFBEB;
+  --savings-border: #EAD9A5;
+
+  --progress-track: #E2E8F0;
+
+  --error: #DC2626;
+  --error-soft: rgba(220, 38, 38, 0.09);
+  --error-border: rgba(220, 38, 38, 0.28);
 
   --warning: #B45309;
-  --warning-soft: rgba(217, 119, 6, 0.12);
-  --warning-border: rgba(217, 119, 6, 0.35);
+  --warning-soft: #FFFBEB;
+  --warning-border: #EAD9A5;
 
-  --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover: 0 6px 20px rgba(15, 23, 42, 0.1);
-  --shadow-dropdown: 0 14px 32px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 1px 4px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-dropdown: 0 10px 26px rgba(15, 23, 42, 0.1);
 
-  --overlay-bg: rgba(15, 23, 42, 0.45);
-  --bg-image-opacity: 0.04;
+  --overlay-bg: rgba(15, 23, 42, 0.42);
+  --bg-image-opacity: 0;
 
-  --chart-grid: rgba(15, 23, 42, 0.09);
+  --chart-grid: rgba(15, 23, 42, 0.08);
   --chart-axis: #64748B;
   --chart-tooltip-bg: #FFFFFF;
   --scrollbar-thumb: rgba(100, 116, 139, 0.3);
@@ -130,7 +150,7 @@
   --background: var(--bg-main);
   --surface: var(--bg-card);
   --surface-border: var(--border-color);
-  --danger: var(--expense);
+  --danger: var(--error);
   --success: var(--income);
 }
 
@@ -387,8 +407,8 @@ p {
 
 .transaction-delete-btn:hover {
   opacity: 1;
-  background-color: var(--expense-soft);
-  color: var(--expense);
+  background-color: var(--error-soft);
+  color: var(--error);
 }
 
 /* Forms and Buttons */
@@ -728,14 +748,14 @@ textarea:focus {
 }
 
 .navbar-logout-btn {
-  border-color: var(--expense-border);
-  color: var(--expense);
+  border-color: var(--error-border);
+  color: var(--error);
 }
 
 .navbar-logout-btn:hover {
-  background: var(--expense-soft);
-  border-color: var(--expense);
-  color: var(--expense);
+  background: var(--error-soft);
+  border-color: var(--error);
+  color: var(--error);
 }
 
 .navbar-dropdown {
@@ -1243,9 +1263,111 @@ textarea:focus {
 }
 
 /* ==========================================
-   Light Theme Safety Overrides for Existing
-   Inline-Styled Components
+   Monthly Income Advisor Banner
+   ========================================== */
+.advisor-banner {
+  margin-bottom: 28px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, #151A23 100%);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: var(--shadow-card);
+}
+
+.advisor-status-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--income-soft);
+  color: var(--income);
+  border: 1px solid var(--income-border);
+  white-space: nowrap;
+}
+
+.advisor-btn-secondary {
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.advisor-btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--gold-border);
+}
+
+.advisor-btn-primary {
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: var(--gold-btn-text);
+  border: 1px solid var(--gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.advisor-btn-primary:hover {
+  background: var(--gold-hover);
+  border-color: var(--gold-hover);
+}
+
+[data-theme='light'] .advisor-banner {
+  background: #FFFBEB;
+  border: 1px solid #EAD9A5;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme='light'] .advisor-status-pill {
+  background: #F0FDFA;
+  color: #0F766E;
+  border-color: #99F6E4;
+}
+
+[data-theme='light'] .advisor-btn-secondary {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #0F172A;
+}
+
+[data-theme='light'] .advisor-btn-secondary:hover {
+  border-color: #D4AF37;
+  background: #FFFBEB;
+}
+
+/* ==========================================
+   Light Theme Safety Overrides
    ========================================== */
 [data-theme='light'] .app-shell-root {
   color: var(--text-primary);
+}
+
+[data-theme='light'] .global-fixed-bg-img {
+  display: none;
+}
+
+[data-theme='light'] .market-error {
+  color: var(--error);
+  border-color: var(--error-border);
+  background: var(--error-soft);
 }
