@@ -17,6 +17,7 @@ import {
 import { authService } from '../services/authService';
 import { securityService } from '../services/securityService';
 import { useSecurityNotifications } from '../context/SecurityNotificationContext';
+import ModalPortal from './ModalPortal';
 
 const PERM_LABELS = [
   { key: 'allowReadAnalysis', title: 'Income & Expense Analysis', desc: 'Allow Gemini AI to analyze recorded transactions.' },
@@ -91,14 +92,11 @@ function ErrorWithRetry({ message, onRetry, retryLabel = 'Retry' }) {
 function SecurityModal({ open, title, onClose, maxWidth = '480px', children }) {
   useEffect(() => {
     if (!open) return undefined;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
@@ -106,26 +104,28 @@ function SecurityModal({ open, title, onClose, maxWidth = '480px', children }) {
   if (!open) return null;
 
   return (
-    <div
-      className="security-modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
-    >
-      <div className="security-modal-card" style={{ maxWidth }}>
-        <div className="security-modal-header">
-          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {title}
-          </h3>
-          <button type="button" className="security-modal-close" onClick={onClose} aria-label="Close">
-            <X size={18} />
-          </button>
+    <ModalPortal>
+      <div
+        className="security-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose?.();
+        }}
+      >
+        <div className="security-modal-card" style={{ maxWidth }}>
+          <div className="security-modal-header">
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              {title}
+            </h3>
+            <button type="button" className="security-modal-close" onClick={onClose} aria-label="Close">
+              <X size={18} />
+            </button>
+          </div>
+          <div className="security-modal-body">{children}</div>
         </div>
-        <div className="security-modal-body">{children}</div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }
 

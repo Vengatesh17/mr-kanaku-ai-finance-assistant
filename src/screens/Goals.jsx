@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import ModalPortal from '../components/ModalPortal';
 import {
   Plus,
   Target,
@@ -986,25 +987,13 @@ export default function Goals() {
 
       {/* 5. CREATE / EDIT GOAL MODAL */}
       {goalModalOpen && (
+        <ModalPortal>
         <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.78)',
-            backdropFilter: 'blur(8px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '20px'
-          }}
+          className="modal-overlay"
           onClick={() => setGoalModalOpen(false)}
         >
           <div
-            className="glass-card animate-scale-up"
+            className="modal-content glass-card animate-scale-up"
             style={{
               backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(212, 157, 79, 0.3)',
@@ -1288,29 +1277,18 @@ export default function Goals() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* 6. ADD MONEY MODAL */}
       {addMoneyModalGoal && (
+        <ModalPortal>
         <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.78)',
-            backdropFilter: 'blur(8px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '20px'
-          }}
+          className="modal-overlay"
           onClick={() => setAddMoneyModalGoal(null)}
         >
           <div
-            className="glass-card animate-scale-up"
+            className="modal-content glass-card animate-scale-up"
             style={{
               backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(212, 157, 79, 0.3)',
@@ -1481,29 +1459,18 @@ export default function Goals() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* 7. DELETE CONFIRMATION MODAL */}
       {deleteConfirmGoal && (
+        <ModalPortal>
         <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.78)',
-            backdropFilter: 'blur(8px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '20px'
-          }}
+          className="modal-overlay"
           onClick={() => setDeleteConfirmGoal(null)}
         >
           <div
-            className="glass-card animate-scale-up"
+            className="modal-content glass-card animate-scale-up"
             style={{
               backgroundColor: 'var(--bg-card)',
               border: '1px solid rgba(239, 68, 68, 0.3)',
@@ -1566,6 +1533,7 @@ export default function Goals() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
     </div>

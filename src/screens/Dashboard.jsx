@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
+import ModalPortal from '../components/ModalPortal';
 import { Link } from 'react-router-dom';
 import {
   Plus,
@@ -51,6 +52,7 @@ import { useTheme } from '../context/ThemeContext';
 import { formatCompactNumber, formatCurrency } from '../utils/formatters';
 import AddTransactionModal from '../components/AddTransactionModal';
 import AiIncomeBudgetModal from '../components/AiIncomeBudgetModal';
+import FinancialHealthCard from '../components/FinancialHealthCard';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -856,6 +858,15 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Compact Financial Health Score Card (Phase 3 Step 2) */}
+      <div style={{ marginBottom: '24px' }}>
+        <FinancialHealthCard
+          year={selectedYear}
+          month={selectedMonth + 1}
+          monthLabel={selectedMonthLabel}
+        />
+      </div>
+
       {/* Charts Row: 6-Month Trend Line Chart + Spending Overview Donut */}
       <div className="dashboard-two-col-grid">
         {/* Monthly Trend Line Chart (Previous 6 Months) */}
@@ -1233,6 +1244,7 @@ export default function Dashboard() {
 
       {/* Edit Monthly Income Modal */}
       {incomeModalOpen && (
+        <ModalPortal>
         <div
           className="modal-overlay"
           onClick={() => setIncomeModalOpen(false)}
@@ -1336,6 +1348,7 @@ export default function Dashboard() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Monthly Income Advisor Modal */}

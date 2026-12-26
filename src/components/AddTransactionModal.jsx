@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ModalPortal from './ModalPortal';
 import { X, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../services/transactionService';
 
@@ -123,6 +124,7 @@ export default function AddTransactionModal({
   const currentCategories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   return (
+    <ModalPortal>
     <div className="modal-overlay animate-fade-in" onClick={onClose}>
       <div 
         className="modal-content glass" 
@@ -369,6 +371,7 @@ export default function AddTransactionModal({
         </form>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

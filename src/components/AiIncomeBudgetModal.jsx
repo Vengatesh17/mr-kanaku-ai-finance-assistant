@@ -11,6 +11,7 @@ import {
 import { budgetService } from '../services/budgetService';
 import { transactionService } from '../services/transactionService';
 import { formatCurrency } from '../utils/formatters';
+import ModalPortal from './ModalPortal';
 
 function buildRecommendedCategories(income) {
   const inc = Math.max(0, Number(income) || 0);
@@ -83,8 +84,6 @@ export default function AiIncomeBudgetModal({
     if (!isOpen) return undefined;
 
     const previouslyFocused = triggerRef?.current || document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     // Move focus into the modal
     const focusTimer = setTimeout(() => {
@@ -120,7 +119,6 @@ export default function AiIncomeBudgetModal({
     return () => {
       clearTimeout(focusTimer);
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         previouslyFocused.focus();
       }
@@ -189,6 +187,7 @@ export default function AiIncomeBudgetModal({
   };
 
   return (
+    <ModalPortal>
     <div
       className="advisor-modal-overlay"
       onClick={() => {
@@ -549,5 +548,6 @@ export default function AiIncomeBudgetModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

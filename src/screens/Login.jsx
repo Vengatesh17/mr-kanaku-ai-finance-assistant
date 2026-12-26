@@ -14,6 +14,7 @@ import {
   KeyRound
 } from 'lucide-react';
 import { authService } from '../services/authService';
+import ModalPortal from '../components/ModalPortal';
 
 const getLockStorageKey = (email) =>
   `mr_kanaku_login_lock_${String(email || '').trim().toLowerCase()}`;
@@ -819,21 +820,9 @@ export default function Login({ onLogin }) {
 
       {/* Forgot Password Modal */}
       {forgotModalOpen && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.82)',
-          backdropFilter: 'blur(10px)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '16px',
-          zIndex: 1000
-        }}>
-          <div style={{
+        <ModalPortal>
+        <div className="modal-overlay" onClick={closeForgotModal}>
+          <div className="modal-content" style={{
             width: '100%',
             maxWidth: '400px',
             backgroundColor: 'var(--bg-modal)',
@@ -844,7 +833,7 @@ export default function Login({ onLogin }) {
             boxShadow: 'var(--shadow-card)',
             boxSizing: 'border-box',
             textAlign: 'left'
-          }}>
+          }} onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={closeForgotModal}
@@ -943,6 +932,7 @@ export default function Login({ onLogin }) {
             )}
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

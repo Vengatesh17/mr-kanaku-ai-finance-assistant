@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { ShieldAlert, ShieldCheck, AlertTriangle, Info, X } from 'lucide-react';
 import { securityService } from '../services/securityService';
 import AiActionApprovalModal from '../components/AiActionApprovalModal';
+import ModalPortal from '../components/ModalPortal';
 
 const SecurityNotificationContext = createContext(null);
 
@@ -232,6 +233,7 @@ export function SecurityNotificationProvider({ isAuthenticated, userEmail, child
 
       {/* Top-right compact security toast stack */}
       {toasts.length > 0 && (
+        <ModalPortal lockScroll={false}>
         <div className="security-toast-stack" aria-live="polite" aria-atomic="false">
           {toasts.map((toast) => {
             const meta = SEVERITY_META[toast.severity] || SEVERITY_META.info;
@@ -259,11 +261,13 @@ export function SecurityNotificationProvider({ isAuthenticated, userEmail, child
             );
           })}
         </div>
+        </ModalPortal>
       )}
 
       {/* Critical security acknowledgement modal */}
       {criticalAlert && (
-        <div className="security-modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="critical-alert-title">
+        <ModalPortal>
+        <div className="security-modal-overlay security-modal-overlay-critical" role="alertdialog" aria-modal="true" aria-labelledby="critical-alert-title">
           <div className="security-modal-card security-modal-critical" style={{ maxWidth: '460px' }}>
             <div className="security-modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -299,6 +303,7 @@ export function SecurityNotificationProvider({ isAuthenticated, userEmail, child
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Explicit AI Action Approval Popup */}

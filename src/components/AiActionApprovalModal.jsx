@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldAlert, Check, X, ArrowRight } from 'lucide-react';
+import ModalPortal from './ModalPortal';
 
 function formatValueSummary(obj) {
   if (!obj || typeof obj !== 'object') return [];
@@ -41,8 +42,6 @@ export default function AiActionApprovalModal({ action, onApprove, onReject, onC
 
   useEffect(() => {
     if (!action) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const handleKey = (e) => {
       if (e.key === 'Escape' && !busy) {
@@ -51,7 +50,6 @@ export default function AiActionApprovalModal({ action, onApprove, onReject, onC
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
   }, [action, busy, onClose]);
@@ -86,6 +84,7 @@ export default function AiActionApprovalModal({ action, onApprove, onReject, onC
   };
 
   return (
+    <ModalPortal>
     <div
       className="security-modal-overlay"
       role="dialog"
@@ -210,5 +209,6 @@ export default function AiActionApprovalModal({ action, onApprove, onReject, onC
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

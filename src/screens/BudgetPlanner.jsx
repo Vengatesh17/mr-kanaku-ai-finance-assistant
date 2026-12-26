@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import ModalPortal from '../components/ModalPortal';
 import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -1344,22 +1345,10 @@ export default function BudgetPlanner() {
 
       {/* MODAL 1: EDIT MONTHLY INCOME */}
       {incomeModalOpen && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.82)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '20px'
-        }} onClick={() => setIncomeModalOpen(false)}>
+        <ModalPortal>
+        <div className="modal-overlay" onClick={() => setIncomeModalOpen(false)}>
           <div
+            className="modal-content"
             style={{
               width: '100%',
               maxWidth: '380px',
@@ -1472,26 +1461,15 @@ export default function BudgetPlanner() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* MODAL 2: ADD / EDIT CATEGORY */}
       {categoryModalOpen && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.82)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '20px'
-        }} onClick={() => setCategoryModalOpen(false)}>
+        <ModalPortal>
+        <div className="modal-overlay" onClick={() => setCategoryModalOpen(false)}>
           <div
+            className="modal-content"
             style={{
               width: '100%',
               maxWidth: '440px',
@@ -1500,9 +1478,7 @@ export default function BudgetPlanner() {
               borderRadius: '24px',
               padding: '28px',
               boxShadow: 'var(--shadow-card)',
-              position: 'relative',
-              maxHeight: '90vh',
-              overflowY: 'auto'
+              position: 'relative'
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1724,26 +1700,15 @@ export default function BudgetPlanner() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* MODAL 3: DELETE CONFIRMATION */}
       {deleteConfirmId && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.82)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '20px'
-        }} onClick={() => setDeleteConfirmId(null)}>
+        <ModalPortal>
+        <div className="modal-overlay" onClick={() => setDeleteConfirmId(null)}>
           <div
+            className="modal-content"
             style={{
               width: '100%',
               maxWidth: '360px',
@@ -1812,6 +1777,7 @@ export default function BudgetPlanner() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
 
@@ -1824,27 +1790,13 @@ export default function BudgetPlanner() {
         const savingsTotal = Math.round(previewIncome * 0.20);
 
         return (
-          <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.85)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '20px'
-          }} onClick={() => setAiModalOpen(false)}>
+          <ModalPortal>
+          <div className="modal-overlay" onClick={() => setAiModalOpen(false)}>
             <div
+              className="modal-content"
               style={{
                 width: '100%',
                 maxWidth: '640px',
-                maxHeight: '90vh',
-                overflowY: 'auto',
                 backgroundColor: 'var(--bg-card)',
                 border: '1px solid rgba(223, 167, 82, 0.4)',
                 borderRadius: '24px',
@@ -2141,6 +2093,7 @@ export default function BudgetPlanner() {
 
             </div>
           </div>
+          </ModalPortal>
         );
       })()}
 

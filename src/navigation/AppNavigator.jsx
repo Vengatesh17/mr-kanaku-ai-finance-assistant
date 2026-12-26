@@ -12,6 +12,7 @@ import LoanGuide from '../screens/LoanGuide';
 import BudgetPlanner from '../screens/BudgetPlanner';
 import Goals from '../screens/Goals';
 import Reports from '../screens/Reports';
+import Analytics from '../screens/Analytics';
 import Settings from '../screens/Settings';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
@@ -126,7 +127,7 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
             />
             <Route
               path="/analytics"
-              element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />}
+              element={isAuthenticated ? <Analytics /> : <Navigate to="/login" />}
             />
             <Route
               path="/stocks"

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import ModalPortal from '../components/ModalPortal';
 import { 
   Plus, 
   Search, 
@@ -896,6 +897,7 @@ export default function Transactions() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmTx && (
+        <ModalPortal>
         <div className="modal-overlay animate-fade-in" onClick={() => setDeleteConfirmTx(null)}>
           <div 
             className="modal-content glass" 
@@ -984,6 +986,7 @@ export default function Transactions() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );
