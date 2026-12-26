@@ -82,7 +82,7 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
           flex: 1,
           minWidth: 0,
           width: '100%',
-          overflowX: 'hidden',
+          overflowX: 'clip',
           display: 'flex',
           flexDirection: 'column'
         }}>

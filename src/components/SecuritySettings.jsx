@@ -129,7 +129,7 @@ function SecurityModal({ open, title, onClose, maxWidth = '480px', children }) {
   );
 }
 
-export default function SecuritySettings({ onLogout }) {
+export default function SecuritySettings({ onLogout, hideAiRow = false, embedded = false }) {
   const { pushLocalToast, refreshNotifications } = useSecurityNotifications();
   const [activeModal, setActiveModal] = useState(null);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
@@ -600,18 +600,30 @@ export default function SecuritySettings({ onLogout }) {
     }
   ];
 
-  return (
-    <section className="glass glass-card settings-security-card" style={{ padding: '20px 24px' }}>
-      <h3 style={{ margin: '0 0 14px 0', fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-        Security
-      </h3>
+  const visibleRows = hideAiRow ? rows.filter((r) => r.id !== 'ai') : rows;
 
+  return (
+    <section className={embedded ? 'st-card' : 'glass glass-card settings-security-card'} style={embedded ? undefined : { padding: '20px 24px' }}>
+      {embedded ? (
+        <header className="st-card-header">
+          <div style={{ minWidth: 0 }}>
+            <h3 className="st-card-title">Account Security</h3>
+            <p className="st-card-desc">Protect your credentials, optional 2FA, and signed-in device sessions.</p>
+          </div>
+        </header>
+      ) : (
+        <h3 style={{ margin: '0 0 14px 0', fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+          Security
+        </h3>
+      )}
+
+      <div className={embedded ? 'st-card-body' : undefined}>
       {summaryError && (
         <ErrorWithRetry message={summaryError} onRetry={loadAccountSecuritySummary} />
       )}
 
-      <div className="security-rows-list">
-        {rows.map((row) => {
+      <div className={embedded ? 'st-security-rows-embedded' : 'security-rows-list'}>
+        {visibleRows.map((row) => {
           const Icon = row.icon;
           return (
             <div key={row.id} className="security-setting-row">
@@ -641,6 +653,7 @@ export default function SecuritySettings({ onLogout }) {
             </div>
           );
         })}
+      </div>
       </div>
 
       {/* Change Password Modal */}

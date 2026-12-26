@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -9,6 +10,7 @@ import {
   Minus,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
   TrendingDown,
   TrendingUp
 } from 'lucide-react';
@@ -136,6 +138,7 @@ function InsightIcon({ severity }) {
 }
 
 export default function FinancialHealthReport({ month, year, onPeriodChange }) {
+  const navigate = useNavigate();
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
 
@@ -187,8 +190,16 @@ export default function FinancialHealthReport({ month, year, onPeriodChange }) {
         setBreakdown(res);
       } catch (err) {
         if (err?.name === 'AbortError' || seq !== breakdownSeqRef.current) return;
+        if (import.meta.env?.DEV) {
+          console.warn('[FinancialHealthReport] Breakdown diagnostic:', err?.message || err);
+        }
         setBreakdown(null);
-        setError(err?.message || 'Unable to load financial health report.');
+        const rawMsg = String(err?.message || '');
+        setError(
+          rawMsg.toLowerCase().includes('route not found') || err?.status === 404
+            ? 'Financial health report service is temporarily unavailable. Please try again shortly.'
+            : rawMsg || 'Unable to load financial health report.'
+        );
       } finally {
         if (seq === breakdownSeqRef.current && !controller.signal.aborted) {
           setLoading(false);
@@ -218,8 +229,16 @@ export default function FinancialHealthReport({ month, year, onPeriodChange }) {
       setHistory(res);
     } catch (err) {
       if (err?.name === 'AbortError' || seq !== historySeqRef.current) return;
+      if (import.meta.env?.DEV) {
+        console.warn('[FinancialHealthReport] History diagnostic:', err?.message || err);
+      }
       setHistory(null);
-      setHistoryError(err?.message || 'Unable to load historical financial health data.');
+      const rawMsg = String(err?.message || '');
+      setHistoryError(
+        rawMsg.toLowerCase().includes('route not found') || err?.status === 404
+          ? 'Historical trend data is temporarily unavailable. Please try again shortly.'
+          : rawMsg || 'Unable to load historical financial health data.'
+      );
     } finally {
       if (seq === historySeqRef.current && !controller.signal.aborted) {
         setHistoryLoading(false);
@@ -323,6 +342,15 @@ export default function FinancialHealthReport({ month, year, onPeriodChange }) {
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
+
+          <button
+            type="button"
+            className="fhr-retry-btn"
+            onClick={() => navigate(`/chatbot?analysis=health&month=${month}&year=${year}`)}
+          >
+            <Sparkles size={14} />
+            <span>Explain with AI</span>
+          </button>
 
           <button
             type="button"

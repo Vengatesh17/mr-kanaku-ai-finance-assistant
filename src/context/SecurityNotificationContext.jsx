@@ -1,5 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ShieldAlert, ShieldCheck, AlertTriangle, Info, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ShieldAlert,
+  ShieldCheck,
+  AlertTriangle,
+  Info,
+  X,
+  BellRing,
+  CheckCircle2,
+  AlertOctagon,
+  ArrowRight
+} from 'lucide-react';
 import { securityService } from '../services/securityService';
 import AiActionApprovalModal from '../components/AiActionApprovalModal';
 import ModalPortal from '../components/ModalPortal';
@@ -7,13 +18,16 @@ import ModalPortal from '../components/ModalPortal';
 const SecurityNotificationContext = createContext(null);
 
 const SEVERITY_META = {
-  info: { icon: Info, className: 'toast-info', label: 'Security Info' },
-  success: { icon: ShieldCheck, className: 'toast-success', label: 'Security Update' },
-  warning: { icon: AlertTriangle, className: 'toast-warning', label: 'Security Warning' },
+  info: { icon: Info, className: 'toast-info', label: 'Info' },
+  success: { icon: ShieldCheck, className: 'toast-success', label: 'Success' },
+  reminder: { icon: BellRing, className: 'toast-reminder', label: 'Reminder' },
+  warning: { icon: AlertTriangle, className: 'toast-warning', label: 'Warning' },
+  high: { icon: AlertOctagon, className: 'toast-high', label: 'High Priority' },
   critical: { icon: ShieldAlert, className: 'toast-critical', label: 'Critical Security Alert' }
 };
 
 export function SecurityNotificationProvider({ isAuthenticated, userEmail, children }) {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [toasts, setToasts] = useState([]);
@@ -29,18 +43,20 @@ export function SecurityNotificationProvider({ isAuthenticated, userEmail, child
   }, []);
 
   const pushLocalToast = useCallback(
-    ({ id, severity = 'info', title, description, autoDismissMs = 6000 }) => {
+    ({ id, severity = 'info', category = 'security', title, description, amountOrPct = '', actionUrl = '', autoDismissMs = 6000 }) => {
       const toastId = id || `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       if (seenToastIdsRef.current.has(toastId)) return;
       seenToastIdsRef.current.add(toastId);
 
-      const toast = { id: toastId, severity, title, description };
-      if (severity === 'critical') {
+      const toast = { id: toastId, severity, category, title, description, amountOrPct, actionUrl };
+      // Financial alerts NEVER trigger the critical security modal
+      if (severity === 'critical' && category !== 'financial') {
         setCriticalAlert(toast);
         return;
       }
 
-      setToasts((prev) => [toast, ...prev].slice(0, 4));
+      // Queue up to 3 compact popups at once to prevent notification overload
+      setToasts((prev) => [toast, ...prev].slice(0, 3));
       if (autoDismissMs > 0) {
         setTimeout(() => {
           setToasts((prev) => prev.filter((t) => t.id !== toastId));
@@ -71,9 +87,12 @@ export function SecurityNotificationProvider({ isAuthenticated, userEmail, child
           pushLocalToast({
             id: item.id,
             severity: item.severity || 'info',
+            category: item.category || 'security',
             title: item.title,
             description: item.description,
-            autoDismissMs: item.severity === 'critical' ? 0 : 6000
+            amountOrPct: item.amountOrPct || '',
+            actionUrl: item.actionUrl || '',
+            autoDismissMs: item.severity === 'critical' && item.category !== 'financial' ? 0 : item.severity === 'high' ? 8000 : 6000
           });
         }
         refreshNotifications();
@@ -237,16 +256,34 @@ export function SecurityNotificationProvider({ isAuthenticated, userEmail, child
         <div className="security-toast-stack" aria-live="polite" aria-atomic="false">
           {toasts.map((toast) => {
             const meta = SEVERITY_META[toast.severity] || SEVERITY_META.info;
-            const Icon = meta.icon;
+            const Icon = toast.category === 'financial' && toast.severity === 'success' ? CheckCircle2 : meta.icon;
             return (
               <div key={toast.id} className={`security-toast ${meta.className}`} role="status">
                 <div className="security-toast-icon">
                   <Icon size={17} />
                 </div>
                 <div className="security-toast-content">
-                  <div className="security-toast-title">{toast.title}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span className="security-toast-title">{toast.title}</span>
+                    {toast.amountOrPct && (
+                      <span className="security-toast-metric font-numeric">{toast.amountOrPct}</span>
+                    )}
+                  </div>
                   {toast.description && (
                     <div className="security-toast-desc">{toast.description}</div>
+                  )}
+                  {toast.actionUrl && (
+                    <button
+                      type="button"
+                      className="security-toast-action"
+                      onClick={() => {
+                        dismissToast(toast.id);
+                        navigate(toast.actionUrl);
+                      }}
+                    >
+                      <span>View details</span>
+                      <ArrowRight size={12} />
+                    </button>
                   )}
                 </div>
                 <button

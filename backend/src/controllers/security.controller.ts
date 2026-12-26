@@ -6,6 +6,7 @@ import { User } from '../models/index.js';
 import {
   clearAuthCookie
 } from '../services/auth.service.js';
+import { evaluateAndPersistFinancialAlertsForUser } from '../services/financialAlert.service.js';
 import {
   getActiveSessions,
   getLoginHistory,
@@ -107,7 +108,15 @@ export const listLoginHistory = async (req: AuthenticatedRequest, res: Response)
 
 export const listNotifications = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const data = await getNotificationsForUser(req.authUser!.userId, parseSafeLimit(req.query.limit, 30, 100));
+    const categoryRaw = String(req.query.category || '').trim().toLowerCase();
+    const category = ['financial', 'security', 'ai'].includes(categoryRaw) ? categoryRaw : undefined;
+    const unread = req.query.unread === 'true' || req.query.unread === '1';
+    const offset = Number(req.query.offset) || 0;
+    const data = await getNotificationsForUser(
+      req.authUser!.userId,
+      parseSafeLimit(req.query.limit, 30, 100),
+      { category, unread, offset }
+    );
     return res.json({ success: true, ...data });
   } catch (error) {
     return handleErr(res, error, 'Failed to load security notifications.');
@@ -116,6 +125,8 @@ export const listNotifications = async (req: AuthenticatedRequest, res: Response
 
 export const listPendingToasts = async (req: AuthenticatedRequest, res: Response) => {
   try {
+    // Lightweight throttled catch-up evaluation (safe under Render free-tier sleep/wake)
+    await evaluateAndPersistFinancialAlertsForUser(req.authUser!.userId).catch(() => {});
     const notifications = await getPendingToastNotifications(req.authUser!.userId);
     return res.json({ success: true, notifications });
   } catch (error) {

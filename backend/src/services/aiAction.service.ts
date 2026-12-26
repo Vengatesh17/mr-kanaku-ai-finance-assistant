@@ -11,6 +11,7 @@ import {
 } from '../models/index.js';
 import { sha256 } from '../utils/security.util.js';
 import { createSecurityNotification, recordAuditLog } from './security.service.js';
+import { evaluateAndPersistFinancialAlertsForUser } from './financialAlert.service.js';
 
 export class AiActionError extends Error {
   statusCode: number;
@@ -363,6 +364,9 @@ export const approveAndExecuteAiAction = async (userId: string, actionId: string
       title: 'AI Action Executed',
       description: `Your approved change "${action.title}" was completed safely.`
     });
+
+    // Event-driven financial alert evaluation strictly after committed AI mutation
+    evaluateAndPersistFinancialAlertsForUser(uid, { force: true }).catch(() => {});
 
     return { executed: true, actionType: action.actionType, result: resultData };
   } catch (err) {

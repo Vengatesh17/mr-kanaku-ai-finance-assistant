@@ -6,8 +6,10 @@ export const getHealth = (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: 'My Finance backend is running',
-    phase: 'phase2-security',
+    phase: 'phase3-financial-health',
     securityRoutes: true,
+    financialHealthRoutes: true,
+    settingsRoutes: true,
     database: {
       connected: isConnected,
       name: isConnected ? mongoose.connection.name : null

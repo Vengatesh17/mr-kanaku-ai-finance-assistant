@@ -12,6 +12,7 @@ import {
   resolveDateRange,
   syncUserFinanceData
 } from '../services/report.service.js';
+import { evaluateAndPersistFinancialAlertsForUser } from '../services/financialAlert.service.js';
 
 function ensureDbConnected(res: Response): boolean {
   if (mongoose.connection.readyState !== 1) {
@@ -47,6 +48,8 @@ export const syncReportData = async (req: AuthenticatedRequest, res: Response) =
   try {
     const userId = req.authUser!.userId;
     const syncResult = await syncUserFinanceData(userId, req.body || {});
+    // Event-driven alert evaluation ONLY after successful commit (never blocks sync response)
+    evaluateAndPersistFinancialAlertsForUser(userId, { force: true }).catch(() => {});
     return res.json({
       success: true,
       ...syncResult

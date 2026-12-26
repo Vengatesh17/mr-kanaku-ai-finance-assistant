@@ -6,6 +6,9 @@ import {
   User,
   ChevronDown,
   AlertTriangle,
+  AlertOctagon,
+  BellRing,
+  CheckCircle2,
   ShieldAlert,
   ShieldCheck,
   Info,
@@ -26,12 +29,30 @@ function formatRelativeTime(isoDate) {
   return `${days}d ago`;
 }
 
-function getNotifVisual(severity) {
+function getNotifVisual(severity, category) {
+  if (category === 'financial') {
+    switch (severity) {
+      case 'high':
+        return { Icon: AlertOctagon, color: 'var(--expense)' };
+      case 'warning':
+        return { Icon: AlertTriangle, color: 'var(--warning)' };
+      case 'reminder':
+        return { Icon: BellRing, color: 'var(--gold-text)' };
+      case 'success':
+        return { Icon: CheckCircle2, color: 'var(--income)' };
+      default:
+        return { Icon: Info, color: 'var(--gold-text)' };
+    }
+  }
   switch (severity) {
     case 'critical':
       return { Icon: ShieldAlert, color: 'var(--error)' };
+    case 'high':
+      return { Icon: AlertOctagon, color: 'var(--error)' };
     case 'warning':
       return { Icon: AlertTriangle, color: 'var(--warning)' };
+    case 'reminder':
+      return { Icon: BellRing, color: 'var(--gold-text)' };
     case 'success':
       return { Icon: ShieldCheck, color: 'var(--income)' };
     default:
@@ -52,6 +73,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
   } = useSecurityNotifications();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifFilter, setNotifFilter] = useState('all'); // 'all' | 'financial' | 'security'
   const [profileOpen, setProfileOpen] = useState(false);
 
   const notifRef = useRef(null);
@@ -75,6 +97,13 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
   }, []);
 
   const totalBadge = unreadCount + pendingAiActions.length;
+  const filteredNotifications = notifications.filter((n) => {
+    if (notifFilter === 'financial') return n.category === 'financial';
+    if (notifFilter === 'ai') return n.category === 'ai';
+    if (notifFilter === 'unread') return !n.read;
+    if (notifFilter === 'security') return n.category !== 'financial' && n.category !== 'ai';
+    return true;
+  });
 
   return (
     <nav className="app-navbar">
@@ -127,9 +156,9 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
 
             {notificationsOpen && (
               <div className="navbar-dropdown navbar-dropdown-notif">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
                   <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Security & Activity
+                    Alerts & Activity
                   </span>
                   {unreadCount > 0 && (
                     <button
@@ -148,6 +177,28 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                       Mark all read
                     </button>
                   )}
+                </div>
+
+                {/* Category filter pills inside the single notification center */}
+                <div className="navbar-notif-tabs" role="tablist" aria-label="Filter notifications">
+                  {[
+                    ['all', 'All'],
+                    ['financial', 'Financial'],
+                    ['security', 'Security'],
+                    ['ai', 'AI'],
+                    ['unread', 'Unread']
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={notifFilter === key}
+                      className={`navbar-notif-tab ${notifFilter === key ? 'is-active' : ''}`}
+                      onClick={() => setNotifFilter(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
 
                 {/* Pending AI action approvals */}
@@ -181,21 +232,26 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '300px', overflowY: 'auto' }}>
-                  {notifications.length === 0 ? (
+                  {filteredNotifications.length === 0 ? (
                     <div style={{ padding: '18px 8px', textAlign: 'center', fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                      No security alerts right now.
+                      {notifFilter === 'financial' ? 'No financial alerts right now.' : notifFilter === 'security' ? 'No security alerts right now.' : 'No notifications right now.'}
                     </div>
                   ) : (
-                    notifications.slice(0, 15).map((notif) => {
-                      const { Icon: NIcon, color } = getNotifVisual(notif.severity);
+                    filteredNotifications.slice(0, 20).map((notif) => {
+                      const { Icon: NIcon, color } = getNotifVisual(notif.severity, notif.category);
+                      const isResolved = notif.category === 'financial' && notif.active === false;
                       return (
                         <div
                           key={notif.id}
                           onClick={() => {
                             if (!notif.read) markAsRead(notif.id);
+                            if (notif.actionUrl) {
+                              setNotificationsOpen(false);
+                              navigate(notif.actionUrl);
+                            }
                           }}
-                          className={`navbar-notif-item ${!notif.read ? 'is-unread' : ''}`}
-                          style={{ cursor: !notif.read ? 'pointer' : 'default' }}
+                          className={`navbar-notif-item ${!notif.read ? 'is-unread' : ''} ${isResolved ? 'is-resolved' : ''}`}
+                          style={{ cursor: !notif.read || notif.actionUrl ? 'pointer' : 'default' }}
                         >
                           <div className="navbar-notif-icon">
                             <NIcon size={15} color={color} />
@@ -212,6 +268,21 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
                             <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '3px 0 0', lineHeight: 1.4 }}>
                               {notif.description}
                             </p>
+                            {(notif.amountOrPct || isResolved || notif.actionUrl) && (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '5px', flexWrap: 'wrap' }}>
+                                {notif.amountOrPct && (
+                                  <span className="security-toast-metric font-numeric">{notif.amountOrPct}</span>
+                                )}
+                                {isResolved && (
+                                  <span className="navbar-notif-resolved-pill">Resolved</span>
+                                )}
+                                {notif.actionUrl && (
+                                  <span style={{ fontSize: '10.5px', color: 'var(--gold-text)', fontWeight: 600, marginLeft: 'auto' }}>
+                                    Open →
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
                       );

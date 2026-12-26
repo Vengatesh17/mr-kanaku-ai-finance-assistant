@@ -1,1028 +1,706 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Sparkles,
-  Send,
-  Bot,
-  User,
-  RefreshCw,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
-  PiggyBank,
-  AlertTriangle,
-  Lightbulb,
-  Target,
-  ArrowRight,
-  CheckCircle2,
-  HelpCircle,
-  Clock,
-  Loader2,
+  ArrowDown,
+  ArrowUp,
   Check,
-  X
-} from "lucide-react";
-import { generateAIResponse, generateAIStreamResponse } from "../services/aiService";
-import { transactionService } from "../services/transactionService";
-import { budgetService } from "../services/budgetService";
-import { goalService } from "../services/goalService";
+  Copy,
+  History,
+  MessageSquarePlus,
+  RefreshCw,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+  Trash2,
+  Volume2,
+  VolumeX
+} from 'lucide-react';
+import { generateAIStreamResponse } from '../services/aiService';
+import { transactionService } from '../services/transactionService';
+import { budgetService } from '../services/budgetService';
+import { goalService } from '../services/goalService';
+import AiSparkleIcon from '../components/AiSparkleIcon';
+import AiFinancialAnalysisPanel from '../components/AiFinancialAnalysisPanel';
+import SafeMarkdown from '../components/SafeMarkdown';
+import ModalPortal from '../components/ModalPortal';
+
+const QUICK_PROMPTS = [
+  'Suggest a monthly budget',
+  'Where am I overspending?',
+  'How can I save 20% this month?',
+  'Review my financial goals'
+];
+
+function getStorageKey() {
+  try {
+    const email = (localStorage.getItem('mr_kanaku_user_email') || '').trim().toLowerCase();
+    return `mr_kanaku_ai_chats_${email || 'anonymous'}`;
+  } catch {
+    return 'mr_kanaku_ai_chats_anonymous';
+  }
+}
+
+function loadUserConversations() {
+  try {
+    const raw = localStorage.getItem(getStorageKey());
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUserConversations(list) {
+  try {
+    localStorage.setItem(getStorageKey(), JSON.stringify(list.slice(0, 30)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function createConversation() {
+  return {
+    id: `conv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    title: 'New Conversation',
+    updatedAt: new Date().toISOString(),
+    messages: []
+  };
+}
+
+function buildFinancialContext() {
+  try {
+    const now = new Date();
+    const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const txs = transactionService.getTransactions() || [];
+    const monthTxs = txs.filter((t) => (t.date || '').startsWith(currentYM));
+    const relevant = monthTxs.length > 0 ? monthTxs : txs;
+
+    let income = 0;
+    let expenses = 0;
+    const categorySpending = {};
+
+    for (const t of relevant) {
+      const amt = parseFloat(t.amount) || 0;
+      if (t.type === 'income') income += amt;
+      else if (t.type === 'expense') {
+        expenses += amt;
+        const cat = t.category || 'Other';
+        categorySpending[cat] = (categorySpending[cat] || 0) + amt;
+      }
+    }
+
+    const budgetData = budgetService.getMonthlyBudget(currentYM);
+    const goals = goalService.getGoals() || [];
+    const hasData = txs.length > 0 || Boolean(budgetData?.monthlyIncome > 0);
+    const finalIncome = income > 0 ? income : budgetData?.monthlyIncome || 0;
+    const available = Math.max(0, finalIncome - expenses);
+    const savingsRate = finalIncome > 0 ? Math.round((available / finalIncome) * 100) : 0;
+
+    return {
+      monthlyIncome: finalIncome,
+      monthlyExpenses: expenses,
+      available,
+      savingsRate,
+      hasData,
+      categorySpending,
+      budgets: (budgetData?.categories || []).map((c) => ({
+        name: c.name,
+        budget: c.budget || 0,
+        planned: c.planned || 0,
+        spent: categorySpending[c.name] || 0
+      })),
+      goals: goals.map((g) => ({
+        name: g.name,
+        category: g.category,
+        targetAmount: g.targetAmount || 0,
+        currentAmount: g.currentAmount || 0,
+        targetDate: g.targetDate || ''
+      }))
+    };
+  } catch {
+    return { hasData: false };
+  }
+}
 
 export default function Chatbot() {
-  // Chat state
-  const [messages, setMessages] = useState([
-    {
-      id: "msg_init_1",
-      sender: "ai",
-      text: "Hi! I’m your MR Kanaku AI Advisor.\nI can help you understand your income, expenses, budget, savings goals, and financial plans.",
-      timestamp: "Just now"
-    },
-    {
-      id: "msg_init_2",
-      sender: "user",
-      text: "How can I save more money this month?",
-      timestamp: "Just now"
-    },
-    {
-      id: "msg_init_3",
-      sender: "ai",
-      text: "Based on your current income and expenses, you may be able to increase your savings by reducing your shopping and entertainment expenses. Aiming for an extra ₹2,000 savings per month will boost your savings rate significantly!",
-      timestamp: "Just now"
-    }
-  ]);
-
-  const [inputPrompt, setInputPrompt] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [errorState, setErrorState] = useState(null);
-  const [lastFailedPrompt, setLastFailedPrompt] = useState("");
-
-  const chatBottomRef = useRef(null);
-  const inputRef = useRef(null);
-  const isSubmittingRef = useRef(false);
-  const typewriterTimerRef = useRef(null);
-
-  // Financial Overview data state
-  const [financialData, setFinancialData] = useState({
-    monthlyIncome: 30000,
-    monthlyExpenses: 18000,
-    available: 12000,
-    savingsRate: 40,
-    hasActualData: false
+  const [conversations, setConversations] = useState(() => {
+    const existing = loadUserConversations();
+    return existing.length > 0 ? existing : [createConversation()];
   });
+  const [activeId, setActiveId] = useState(() => {
+    const existing = loadUserConversations();
+    return existing.length > 0 ? existing[0].id : null;
+  });
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [showAnalysisPanel, setShowAnalysisPanel] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Calculate dynamic financial overview and financial context for AI Advisor
-  const getFinancialContext = () => {
-    try {
-      const currentYM = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-      const txs = transactionService.getTransactions() || [];
-      const currentMonthTxs = txs.filter(t => (t.date || '').startsWith(currentYM));
-      const relevantTxs = currentMonthTxs.length > 0 ? currentMonthTxs : txs;
+  const [draft, setDraft] = useState('');
+  const [thinking, setThinking] = useState(false);
+  const [streaming, setStreaming] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [copiedId, setCopiedId] = useState('');
+  const [speakingId, setSpeakingId] = useState('');
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
 
-      let income = 0;
-      let expenses = 0;
-      const categorySpending = {};
+  const scrollRef = useRef(null);
+  const textareaRef = useRef(null);
+  const abortRef = useRef(null);
+  const submittingRef = useRef(false);
+  const stickToBottomRef = useRef(true);
 
-      relevantTxs.forEach(t => {
-        const amt = parseFloat(t.amount) || 0;
-        if (t.type === 'income') {
-          income += amt;
-        } else if (t.type === 'expense') {
-          expenses += amt;
-          const cat = t.category || 'Other';
-          categorySpending[cat] = (categorySpending[cat] || 0) + amt;
-        }
-      });
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-      const budgetData = budgetService.getMonthlyBudget(currentYM);
-      const goals = goalService.getGoals() || [];
+  const activeConversation = useMemo(() => {
+    return conversations.find((c) => c.id === activeId) || conversations[0] || null;
+  }, [conversations, activeId]);
 
-      // Check whether user has actual transactions or configured income
-      const hasActualTxs = txs.length > 0;
-      const hasConfiguredBudget = Boolean(budgetData && budgetData.monthlyIncome > 0);
-      const hasActualData = hasActualTxs || hasConfiguredBudget;
-
-      const finalIncome = income > 0 ? income : (budgetData?.monthlyIncome || 0);
-      const available = Math.max(0, finalIncome - expenses);
-      const savingsRate = finalIncome > 0 ? Math.round((available / finalIncome) * 100) : 0;
-
-      return {
-        monthlyIncome: finalIncome,
-        monthlyExpenses: expenses,
-        available,
-        savingsRate,
-        hasData: hasActualData,
-        categorySpending,
-        budgets: budgetData?.categories?.map(c => ({
-          name: c.name,
-          budget: c.budget || 0,
-          planned: c.planned || 0,
-          spent: categorySpending[c.name] || 0
-        })) || [],
-        goals: goals.map(g => ({
-          name: g.name,
-          category: g.category,
-          targetAmount: g.targetAmount,
-          currentAmount: g.currentAmount,
-          targetDate: g.targetDate
-        })),
-        recentTransactions: txs.slice(0, 8).map(t => ({
-          date: t.date || '',
-          type: t.type || 'expense',
-          category: t.category || 'Other',
-          amount: parseFloat(t.amount) || 0,
-          description: t.description || ''
-        }))
-      };
-    } catch (err) {
-      console.error("Error gathering financial context:", err);
-      return null;
-    }
-  };
-
-  // Keep Financial Overview card synced with real data
   useEffect(() => {
-    const calculateOverview = () => {
-      try {
-        const ctx = getFinancialContext();
-        if (ctx) {
-          setFinancialData({
-            monthlyIncome: ctx.monthlyIncome,
-            monthlyExpenses: ctx.monthlyExpenses,
-            available: ctx.available,
-            savingsRate: ctx.savingsRate,
-            hasActualData: ctx.hasData
-          });
-        }
-      } catch (err) {
-        console.error("Error calculating financial overview:", err);
-      }
-    };
+    if (!activeId && conversations[0]) {
+      setActiveId(conversations[0].id);
+    }
+  }, [activeId, conversations]);
 
-    calculateOverview();
-    const unsubTx = transactionService.subscribe(calculateOverview);
-    const unsubBudget = budgetService.subscribe(calculateOverview);
-    const unsubGoals = goalService.subscribe(calculateOverview);
+  useEffect(() => {
+    saveUserConversations(conversations);
+  }, [conversations]);
 
+  // Cancel active speech & stream on unmount
+  useEffect(() => {
     return () => {
-      unsubTx();
-      unsubBudget();
-      unsubGoals();
-      if (typewriterTimerRef.current) {
-        clearInterval(typewriterTimerRef.current);
-      }
+      abortRef.current?.abort();
+      if (canSpeak) window.speechSynthesis.cancel();
     };
+  }, [canSpeak]);
+
+  // Auto-resize multiline composer textarea
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [draft]);
+
+  const scrollToBottom = useCallback((behavior = 'smooth') => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior });
   }, []);
 
-  // Auto-scroll to bottom of chat when new messages arrive
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const nearBottom = distance < 100;
+    stickToBottomRef.current = nearBottom;
+    setShowScrollBottom(!nearBottom && el.scrollHeight > el.clientHeight + 80);
+  };
+
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+    if (stickToBottomRef.current) {
+      scrollToBottom('auto');
+    }
+  }, [activeConversation?.messages, thinking, scrollToBottom]);
 
-  // Quick Questions
-  const quickQuestions = [
-    "Suggest a monthly budget",
-    "How to control my budget?",
-    "Recommend 50/30/20 breakdown",
-    "How much can I save?",
-    "Where am I overspending?"
-  ];
+  const updateActiveMessages = useCallback(
+    (convId, updater) => {
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== convId) return c;
+          const nextMessages = updater(c.messages);
+          const firstUser = nextMessages.find((m) => m.sender === 'user');
+          const nextTitle =
+            c.title === 'New Conversation' && firstUser
+              ? firstUser.text.slice(0, 42) + (firstUser.text.length > 42 ? '…' : '')
+              : c.title;
+          return {
+            ...c,
+            title: nextTitle,
+            updatedAt: new Date().toISOString(),
+            messages: nextMessages
+          };
+        })
+      );
+    },
+    []
+  );
 
-  // Send message handler with instant real-time streaming
-  const handleSendMessage = async (textToSend, isRetry = false) => {
-    const query = (textToSend !== undefined ? textToSend : inputPrompt).trim();
-    if (!query || loading || isSubmittingRef.current) return;
+  const handleStopGenerating = () => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    setThinking(false);
+    setStreaming(false);
+    submittingRef.current = false;
+  };
 
-    // Synchronous lock to prevent duplicate submissions on double-click or rapid Enter
-    isSubmittingRef.current = true;
-    setErrorState(null);
-    setInputPrompt("");
+  const sendPrompt = async (rawText, { isRegenerate = false, targetConvId } = {}) => {
+    const text = String(rawText ?? '').trim();
+    if (!text || submittingRef.current) return;
 
-    // Add user message to UI only if it's a new submission, NOT during retry
-    if (!isRetry) {
-      const userMessage = {
-        id: `msg_user_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-        sender: "user",
-        text: query,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    const convId = targetConvId || activeConversation?.id;
+    if (!convId) return;
+
+    submittingRef.current = true;
+    setErrorMsg('');
+
+    const preservedDraft = draft;
+    if (!isRegenerate) {
+      setDraft('');
+      const userMsg = {
+        id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        sender: 'user',
+        text,
+        timestamp: new Date().toISOString()
       };
-      setMessages((prev) => [...prev, userMessage]);
+      updateActiveMessages(convId, (msgs) => [...msgs, userMsg]);
     }
 
-    setLoading(true);
+    stickToBottomRef.current = true;
+    setTimeout(() => scrollToBottom('smooth'), 20);
 
+    const aiMsgId = `a_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setThinking(true);
+    setStreaming(true);
+
+    let inserted = false;
     try {
-      const financialContext = getFinancialContext();
-      const newMsgId = `msg_ai_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
-      const timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const context = buildFinancialContext();
+      const finalText = await generateAIStreamResponse(
+        text,
+        context,
+        (chunkOrAccumulated) => {
+          if (!inserted) {
+            inserted = true;
+            setThinking(false);
+            updateActiveMessages(convId, (msgs) => [
+              ...msgs,
+              {
+                id: aiMsgId,
+                sender: 'ai',
+                text: chunkOrAccumulated,
+                timestamp: new Date().toISOString(),
+                prompt: text,
+                feedback: null
+              }
+            ]);
+          } else {
+            updateActiveMessages(convId, (msgs) =>
+              msgs.map((m) => (m.id === aiMsgId ? { ...m, text: chunkOrAccumulated } : m))
+            );
+          }
+        },
+        { signal: controller.signal }
+      );
 
-      let messageInserted = false;
-
-      // Real-time token streaming from Gemini Flash model (~1s TTFT)
-      const aiResponse = await generateAIStreamResponse(query, financialContext, (currentText) => {
-        if (!messageInserted) {
-          messageInserted = true;
-          // First token received from Gemini! Immediately clear loading state
-          setLoading(false);
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: newMsgId,
-              sender: "ai",
-              text: currentText,
-              timestamp
-            }
-          ]);
-        } else {
-          // Live token updates as they arrive
-          setMessages((prev) =>
-            prev.map((m) => (m.id === newMsgId ? { ...m, text: currentText } : m))
-          );
-        }
-      });
-
-      // Ensure complete final response is committed
-      setLoading(false);
-      isSubmittingRef.current = false;
-
-      if (!messageInserted) {
-        setMessages((prev) => [
-          ...prev,
+      if (!inserted && finalText) {
+        updateActiveMessages(convId, (msgs) => [
+          ...msgs,
           {
-            id: newMsgId,
-            sender: "ai",
-            text: aiResponse,
-            timestamp
+            id: aiMsgId,
+            sender: 'ai',
+            text: finalText,
+            timestamp: new Date().toISOString(),
+            prompt: text,
+            feedback: null
           }
         ]);
-      } else {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === newMsgId ? { ...m, text: aiResponse } : m))
+      } else if (finalText) {
+        updateActiveMessages(convId, (msgs) =>
+          msgs.map((m) => (m.id === aiMsgId ? { ...m, text: finalText } : m))
         );
       }
-
     } catch (err) {
-      console.error("Chatbot response error:", err);
-      setLastFailedPrompt(query);
-      setErrorState(err.message || "Sorry, I couldn't process your request right now. Please try again.");
+      if (err?.name === 'AbortError') {
+        if (inserted) {
+          updateActiveMessages(convId, (msgs) =>
+            msgs.map((m) => (m.id === aiMsgId ? { ...m, stopped: true } : m))
+          );
+        }
+      } else {
+        // Preserve draft if request failed on a new message
+        if (!isRegenerate) {
+          setDraft(preservedDraft || text);
+        }
+        setErrorMsg(err?.message || 'Unable to generate a response. Please try again.');
+      }
     } finally {
-      setLoading(false);
-      isSubmittingRef.current = false;
+      setThinking(false);
+      setStreaming(false);
+      abortRef.current = null;
+      submittingRef.current = false;
     }
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent?.isComposing) {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSendMessage();
+      if (!streaming && draft.trim()) {
+        sendPrompt(draft);
+      }
     }
   };
 
-  const handleRetry = () => {
-    if (lastFailedPrompt && !loading && !isSubmittingRef.current) {
-      // isRetry=true ensures the user message is NOT added a second time!
-      handleSendMessage(lastFailedPrompt, true);
+  const handleCopy = async (msg) => {
+    try {
+      await navigator.clipboard.writeText(msg.text);
+      setCopiedId(msg.id);
+      setTimeout(() => setCopiedId(''), 1800);
+    } catch {
+      setErrorMsg('Clipboard access denied.');
     }
   };
 
-  const handleClearChat = () => {
-    if (typewriterTimerRef.current) {
-      clearInterval(typewriterTimerRef.current);
-    }
-    setMessages([]);
-    setErrorState(null);
+  const handleRegenerate = (msg) => {
+    if (streaming || !activeConversation) return;
+    const promptText = msg.prompt || [...activeConversation.messages].reverse().find((m) => m.sender === 'user')?.text;
+    if (!promptText) return;
+    updateActiveMessages(activeConversation.id, (msgs) => msgs.filter((m) => m.id !== msg.id));
+    sendPrompt(promptText, { isRegenerate: true, targetConvId: activeConversation.id });
   };
+
+  const handleFeedback = (msgId, value) => {
+    if (!activeConversation) return;
+    updateActiveMessages(activeConversation.id, (msgs) =>
+      msgs.map((m) => (m.id === msgId ? { ...m, feedback: m.feedback === value ? null : value } : m))
+    );
+  };
+
+  const handleSpeak = (msg) => {
+    if (!canSpeak) return;
+    if (speakingId === msg.id) {
+      window.speechSynthesis.cancel();
+      setSpeakingId('');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const plain = String(msg.text || '').replace(/[#*_`>|]/g, ' ');
+    const utterance = new SpeechSynthesisUtterance(plain);
+    utterance.onend = () => setSpeakingId('');
+    utterance.onerror = () => setSpeakingId('');
+    setSpeakingId(msg.id);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleNewChat = () => {
+    handleStopGenerating();
+    const next = createConversation();
+    setConversations((prev) => [next, ...prev]);
+    setActiveId(next.id);
+    setErrorMsg('');
+    setHistoryOpen(false);
+    textareaRef.current?.focus();
+  };
+
+  const confirmDeleteConversation = () => {
+    if (!deleteTarget) return;
+    const targetId = deleteTarget.id;
+    setDeleteTarget(null);
+    setConversations((prev) => {
+      const remaining = prev.filter((c) => c.id !== targetId);
+      if (remaining.length === 0) {
+        const fresh = createConversation();
+        setActiveId(fresh.id);
+        return [fresh];
+      }
+      if (activeId === targetId) {
+        setActiveId(remaining[0].id);
+      }
+      return remaining;
+    });
+  };
+
+  const messages = activeConversation?.messages || [];
 
   return (
-    <div className="container page-container animate-fade-in" style={{ paddingBottom: "40px" }}>
-      {/* 1. PAGE HEADER */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          flexWrap: "wrap",
-          gap: "16px",
-          marginBottom: "28px"
-        }}
-      >
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-            <h1
-              style={{
-                fontSize: "clamp(1.75rem, 2.5vw, 2.2rem)",
-                fontWeight: 800,
-                letterSpacing: "-0.02em",
-                margin: 0,
-                color: "var(--text-primary)",
-                display: "flex",
-                alignItems: "center",
-                gap: "10px"
-              }}
-            >
-              <Sparkles size={28} color="var(--primary-gold)" />
-              <span>AI Advisor</span>
-            </h1>
+    <div className="container page-container ai-page-wrap animate-fade-in">
+      {/* Compact AI Advisor Header (custom four-point sparkle logo) */}
+      <div className="ai-top-bar">
+        <div className="ai-top-brand">
+          <div className="ai-header-logo">
+            <AiSparkleIcon size={22} title="MR Kanaku AI Advisor" />
           </div>
-          <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-            Your personal financial assistant for smarter money decisions.
-          </p>
+          <div>
+            <h1 className="ai-top-title">AI Advisor</h1>
+            <p className="ai-top-sub">Personalized guidance from your recorded MR Kanaku data</p>
+          </div>
         </div>
 
-        {/* Small Status Indicator: ● AI Assistant Online */}
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "8px 16px",
-            background: "rgba(34, 197, 94, 0.08)",
-            border: "1px solid rgba(34, 197, 94, 0.25)",
-            borderRadius: "30px",
-            fontSize: "0.85rem",
-            fontWeight: 600,
-            color: "var(--income)",
-            boxShadow: "0 2px 12px rgba(34, 197, 94, 0.1)"
-          }}
-        >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              backgroundColor: "#22C55E",
-              boxShadow: "0 0 10px #22C55E",
-              display: "inline-block"
-            }}
-          />
-          <span>AI Assistant Online</span>
+        <div className="ai-top-actions">
+          <button
+            type="button"
+            className="ai-util-btn"
+            onClick={() => setShowAnalysisPanel((v) => !v)}
+          >
+            {showAnalysisPanel ? 'Hide Analysis' : 'Health Analysis'}
+          </button>
+          <button
+            type="button"
+            className={`ai-util-btn ${historyOpen ? 'is-active' : ''}`}
+            onClick={() => setHistoryOpen((v) => !v)}
+            aria-label="Conversation history"
+          >
+            <History size={15} />
+            <span>History</span>
+          </button>
+          <button type="button" className="ai-new-chat-btn" onClick={handleNewChat}>
+            <MessageSquarePlus size={15} />
+            <span>New Chat</span>
+          </button>
         </div>
       </div>
 
-      {/* MAIN 2-COLUMN GRID (Chat Interface & Financial Context Widgets) */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 520px), 1fr))",
-          gap: "24px",
-          alignItems: "start"
-        }}
-      >
-        {/* ========================================================= */}
-        {/* LEFT / PRIMARY COLUMN: CHAT INTERFACE CARD */}
-        {/* ========================================================= */}
-        <div
-          className="glass glass-card"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            height: "680px",
-            padding: "0",
-            backgroundColor: "var(--bg-card-subtle)",
-            border: "1px solid var(--border-color)",
-            borderRadius: "20px",
-            overflow: "hidden",
-            boxShadow: 'var(--shadow-card)'
-          }}
-        >
-          {/* Chat Header Bar */}
-          <div
-            style={{
-              padding: "18px 24px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              borderBottom: "1px solid var(--border-color)",
-              backgroundColor: "var(--bg-card-subtle)"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div
-                style={{
-                  width: "40px",
-                  height: "40px",
-                  borderRadius: "12px",
-                  background: "linear-gradient(135deg, rgba(223, 167, 82, 0.25), rgba(212, 157, 79, 0.08))",
-                  border: "1px solid rgba(223, 167, 82, 0.35)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center"
-                }}
-              >
-                <Bot size={22} color="var(--primary-gold)" />
-              </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                  AI Advisor
-                </h3>
-                <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  MR Kanaku Smart Assistant
-                </span>
-              </div>
-            </div>
+      {/* Collapsible Structured Financial Health Analysis Panel (Phase 3 Step 5) */}
+      {showAnalysisPanel && (
+        <div style={{ marginBottom: '16px' }}>
+          <AiFinancialAnalysisPanel />
+        </div>
+      )}
 
-            {messages.length > 0 && (
-              <button
-                onClick={handleClearChat}
-                style={{
-                  background: "transparent",
-                  border: "1px solid var(--border-color)",
-                  borderRadius: "8px",
-                  padding: "6px 12px",
-                  color: "var(--text-secondary)",
-                  fontSize: "0.8rem",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  transition: "all 0.2s"
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.color = "var(--text-primary)";
-                  e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.2)";
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.color = "var(--text-secondary)";
-                  e.currentTarget.style.borderColor = "var(--border-color)";
-                }}
-              >
-                <RefreshCw size={12} />
-                <span>Reset Chat</span>
-              </button>
+      {/* Conversational Workspace */}
+      <div className="ai-workspace">
+        {/* Optional User-Scoped Conversation History Drawer */}
+        {historyOpen && (
+          <aside className="ai-history-panel" aria-label="Saved conversations">
+            <div className="ai-history-header">
+              <span>Your Conversations</span>
+              <span className="ai-history-count">{conversations.length}</span>
+            </div>
+            <div className="ai-history-list">
+              {conversations.map((conv) => (
+                <div
+                  key={conv.id}
+                  className={`ai-history-item ${conv.id === activeConversation?.id ? 'is-active' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="ai-history-select"
+                    onClick={() => {
+                      handleStopGenerating();
+                      setActiveId(conv.id);
+                      setErrorMsg('');
+                      setHistoryOpen(false);
+                    }}
+                  >
+                    <span className="ai-history-title">{conv.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="ai-history-del"
+                    onClick={() => setDeleteTarget(conv)}
+                    aria-label={`Delete conversation ${conv.title}`}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </aside>
+        )}
+
+        {/* Main Chat Column */}
+        <section className="ai-chat-shell" aria-label="AI conversation">
+          <div className="ai-chat-scroll" ref={scrollRef} onScroll={handleScroll}>
+            {messages.length === 0 ? (
+              <div className="ai-empty-hero">
+                <div className="ai-empty-logo">
+                  <AiSparkleIcon size={28} title="MR Kanaku AI" />
+                </div>
+                <h2>How can I help with your finances?</h2>
+                <p>Ask about your spending, savings rate, budgets, or goals. Responses are informational and never alter records without approval.</p>
+                <div className="ai-prompt-grid">
+                  {QUICK_PROMPTS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      className="ai-prompt-chip"
+                      onClick={() => sendPrompt(q)}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="ai-messages-thread">
+                {messages.map((msg) =>
+                  msg.sender === 'user' ? (
+                    <div key={msg.id} className="ai-msg-row is-user">
+                      <div className="ai-user-bubble">{msg.text}</div>
+                    </div>
+                  ) : (
+                    <div key={msg.id} className="ai-msg-row is-ai">
+                      <div className="ai-avatar-mark">
+                        <AiSparkleIcon size={17} title="AI Advisor" />
+                      </div>
+                      <div className="ai-response-open">
+                        <SafeMarkdown content={msg.text} />
+                        {msg.stopped && (
+                          <span className="ai-stopped-note">Response stopped</span>
+                        )}
+                        {!streaming && (
+                          <div className="ai-msg-actions">
+                            <button
+                              type="button"
+                              className="ai-msg-action-btn"
+                              onClick={() => handleCopy(msg)}
+                              aria-label="Copy response"
+                              title="Copy"
+                            >
+                              {copiedId === msg.id ? <Check size={14} /> : <Copy size={14} />}
+                            </button>
+                            <button
+                              type="button"
+                              className="ai-msg-action-btn"
+                              onClick={() => handleRegenerate(msg)}
+                              aria-label="Regenerate response"
+                              title="Regenerate"
+                            >
+                              <RefreshCw size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className={`ai-msg-action-btn ${msg.feedback === 'up' ? 'is-selected' : ''}`}
+                              onClick={() => handleFeedback(msg.id, 'up')}
+                              aria-label="Helpful"
+                              title="Thumbs up"
+                            >
+                              <ThumbsUp size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className={`ai-msg-action-btn ${msg.feedback === 'down' ? 'is-selected' : ''}`}
+                              onClick={() => handleFeedback(msg.id, 'down')}
+                              aria-label="Not helpful"
+                              title="Thumbs down"
+                            >
+                              <ThumbsDown size={14} />
+                            </button>
+                            {canSpeak && (
+                              <button
+                                type="button"
+                                className={`ai-msg-action-btn ${speakingId === msg.id ? 'is-selected' : ''}`}
+                                onClick={() => handleSpeak(msg)}
+                                aria-label={speakingId === msg.id ? 'Stop reading' : 'Read aloud'}
+                                title={speakingId === msg.id ? 'Stop reading' : 'Read aloud'}
+                              >
+                                {speakingId === msg.id ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                )}
+
+                {thinking && (
+                  <div className="ai-msg-row is-ai" role="status" aria-live="polite">
+                    <div className="ai-avatar-mark is-thinking">
+                      <AiSparkleIcon size={17} title="Thinking" />
+                    </div>
+                    <div className="ai-thinking-label">Thinking…</div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
-          {/* Chat Messages Container */}
-          <div
-            style={{
-              flex: 1,
-              padding: "24px",
-              overflowY: "auto",
-              display: "flex",
-              flexDirection: "column",
-              gap: "20px",
-              minHeight: 0
-            }}
-          >
-            {/* 9. EMPTY STATE (When no messages in chat) */}
-            {messages.length === 0 && (
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textAlign: "center",
-                  padding: "32px 16px"
-                }}
-              >
-                <div
-                  style={{
-                    width: "64px",
-                    height: "64px",
-                    borderRadius: "20px",
-                    background: "rgba(223, 167, 82, 0.12)",
-                    border: "1px solid rgba(223, 167, 82, 0.3)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginBottom: "16px",
-                    boxShadow: "0 0 24px rgba(223, 167, 82, 0.15)"
-                  }}
+          {/* Floating Scroll to Bottom Button */}
+          {showScrollBottom && (
+            <button
+              type="button"
+              className="ai-scroll-bottom-btn"
+              onClick={() => {
+                stickToBottomRef.current = true;
+                scrollToBottom('smooth');
+              }}
+              aria-label="Scroll to bottom"
+            >
+              <ArrowDown size={16} />
+            </button>
+          )}
+
+          {/* Error Notice (preserves draft) */}
+          {errorMsg && (
+            <div className="ai-error-bar" role="alert">
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* Modern Rounded Composer */}
+          <div className="ai-composer-wrap">
+            <div className="ai-composer-box">
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask about your budget, expenses, savings, or goals…"
+                aria-label="Message AI Advisor"
+                className="ai-composer-input"
+                maxLength={1500}
+              />
+              {streaming ? (
+                <button
+                  type="button"
+                  className="ai-stop-btn"
+                  onClick={handleStopGenerating}
+                  aria-label="Stop generating"
+                  title="Stop generating"
                 >
-                  <Sparkles size={32} color="var(--primary-gold)" />
-                </div>
-                <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "6px" }}>
-                  Ask MR Kanaku
-                </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", maxWidth: "340px", marginBottom: "20px" }}>
-                  Get personalized insights, smart savings tips, and financial guidance about your money.
+                  <Square size={13} fill="currentColor" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="ai-send-btn"
+                  disabled={!draft.trim()}
+                  onClick={() => sendPrompt(draft)}
+                  aria-label="Send message"
+                  title="Send"
+                >
+                  <ArrowUp size={17} strokeWidth={2.5} />
+                </button>
+              )}
+            </div>
+            <p className="ai-composer-hint">
+              Enter to send · Shift + Enter for new line · Only anonymized summaries are processed by Gemini.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      {/* Delete Conversation Confirmation Modal (Portal + mobile scroll-safe) */}
+      {deleteTarget && (
+        <ModalPortal>
+          <div className="security-modal-overlay" role="dialog" aria-modal="true" onClick={() => setDeleteTarget(null)}>
+            <div className="security-modal-card" style={{ maxWidth: '400px' }} onClick={(e) => e.stopPropagation()}>
+              <div className="security-modal-header">
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Delete Conversation?</h3>
+              </div>
+              <div className="security-modal-body">
+                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Remove <strong>{deleteTarget.title}</strong> from your local conversation history? This cannot be undone.
                 </p>
               </div>
-            )}
-
-            {/* Conversation Messages */}
-            {messages.map((msg) => {
-              const isAi = msg.sender === "ai";
-              return (
-                <div
-                  key={msg.id}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: isAi ? "flex-start" : "flex-end",
-                    gap: "4px"
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                      flexDirection: isAi ? "row" : "row-reverse",
-                      maxWidth: "88%"
-                    }}
-                  >
-                    {/* Avatar Icon */}
-                    <div
-                      style={{
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "10px",
-                        flexShrink: 0,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        background: isAi
-                          ? "linear-gradient(135deg, rgba(223, 167, 82, 0.2), rgba(212, 157, 79, 0.08))"
-                          : "var(--border-color)",
-                        border: isAi
-                          ? "1px solid rgba(223, 167, 82, 0.3)"
-                          : "1px solid var(--border-color)"
-                      }}
-                    >
-                      {isAi ? (
-                        <Bot size={16} color="var(--primary-gold)" />
-                      ) : (
-                        <User size={16} color="var(--text-primary)" />
-                      )}
-                    </div>
-
-                    {/* Message Bubble */}
-                    <div
-                      style={{
-                        padding: "14px 18px",
-                        borderRadius: isAi ? "4px 18px 18px 18px" : "18px 4px 18px 18px",
-                        background: isAi
-                          ? "var(--border-color)"
-                          : "linear-gradient(135deg, rgba(223, 167, 82, 0.22), rgba(212, 157, 79, 0.12))",
-                        border: isAi
-                          ? "1px solid var(--border-color)"
-                          : "1px solid rgba(223, 167, 82, 0.35)",
-                        color: "var(--text-primary)",
-                        fontSize: "0.93rem",
-                        lineHeight: 1.6,
-                        overflowWrap: "break-word",
-                        wordBreak: "break-word",
-                        whiteSpace: "pre-wrap",
-                        boxShadow: isAi
-                          ? "0 4px 20px rgba(0,0,0,0.2)"
-                          : "0 4px 20px rgba(223, 167, 82, 0.1)"
-                      }}
-                    >
-                      {msg.text}
-                    </div>
-                  </div>
-
-                  {/* Timestamp */}
-                  <span
-                    style={{
-                      fontSize: "0.72rem",
-                      color: "var(--text-muted)",
-                      padding: "0 42px"
-                    }}
-                  >
-                    {msg.timestamp}
-                  </span>
-                </div>
-              );
-            })}
-
-            {/* 7. LOADING STATE */}
-            {loading && (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "10px",
-                  maxWidth: "85%"
-                }}
-              >
-                <div
-                  style={{
-                    width: "32px",
-                    height: "32px",
-                    borderRadius: "10px",
-                    background: "rgba(223, 167, 82, 0.15)",
-                    border: "1px solid rgba(223, 167, 82, 0.35)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0
-                  }}
-                >
-                  <Sparkles size={16} color="var(--primary-gold)" />
-                </div>
-                <div
-                  style={{
-                    padding: "12px 18px",
-                    borderRadius: "4px 18px 18px 18px",
-                    background: "var(--bg-muted)",
-                    border: "1px solid var(--border-color)",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px"
-                  }}
-                >
-                  <Loader2 size={15} color="var(--primary-gold)" style={{ animation: "spin 1s linear infinite", flexShrink: 0 }} />
-                  <span style={{ fontSize: "0.88rem", color: "var(--primary-gold)", fontWeight: 500 }}>
-                    AI Advisor is thinking...
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* 8. ERROR STATE */}
-            {errorState && (
-              <div
-                style={{
-                  padding: "16px 20px",
-                  borderRadius: "14px",
-                  background: "rgba(239, 68, 68, 0.08)",
-                  border: "1px solid rgba(239, 68, 68, 0.3)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  flexWrap: "wrap"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <AlertTriangle size={20} color="#EF4444" style={{ flexShrink: 0 }} />
-                  <span style={{ fontSize: "0.88rem", color: "var(--expense)" }}>
-                    {errorState}
-                  </span>
-                </div>
-                <button
-                  onClick={handleRetry}
-                  style={{
-                    background: "rgba(239, 68, 68, 0.2)",
-                    border: "1px solid rgba(239, 68, 68, 0.4)",
-                    color: "var(--text-primary)",
-                    padding: "6px 14px",
-                    borderRadius: "8px",
-                    fontSize: "0.82rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    transition: "all 0.2s"
-                  }}
-                  onMouseOver={(e) => (e.currentTarget.style.background = "rgba(239, 68, 68, 0.3)")}
-                  onMouseOut={(e) => (e.currentTarget.style.background = "rgba(239, 68, 68, 0.2)")}
-                >
-                  Try Again
+              <div className="security-modal-footer">
+                <button type="button" className="security-btn-secondary" onClick={() => setDeleteTarget(null)}>
+                  Cancel
+                </button>
+                <button type="button" className="security-btn-danger" onClick={confirmDeleteConversation}>
+                  Delete
                 </button>
               </div>
-            )}
-
-            <div ref={chatBottomRef} />
-          </div>
-
-          {/* 3. MESSAGE INPUT & 4. QUICK QUESTIONS FOOTER */}
-          <div
-            style={{
-              padding: "16px 20px 20px",
-              borderTop: "1px solid var(--border-color)",
-              backgroundColor: "var(--bg-card-subtle)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px"
-            }}
-          >
-            {/* Input Row: [ Ask anything about your finances... ] [ ➤ ] */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                position: "relative"
-              }}
-            >
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputPrompt}
-                onChange={(e) => setInputPrompt(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask anything about your finances..."
-                disabled={loading}
-                style={{
-                  flex: 1,
-                  padding: "14px 18px",
-                  borderRadius: "14px",
-                  backgroundColor: "var(--bg-card-subtle)",
-                  border: "1px solid var(--border-color)",
-                  color: "var(--text-primary)",
-                  fontSize: "0.95rem",
-                  outline: "none",
-                  transition: "all 0.2s ease"
-                }}
-                onFocus={(e) => {
-                  e.target.style.borderColor = "var(--primary-gold)";
-                  e.target.style.boxShadow = "0 0 0 3px rgba(223, 167, 82, 0.18)";
-                }}
-                onBlur={(e) => {
-                  e.target.style.borderColor = "var(--border-color)";
-                  e.target.style.boxShadow = "none";
-                }}
-              />
-
-              <button
-                onClick={() => {
-                  if (!loading && !isSubmittingRef.current) {
-                    handleSendMessage();
-                  }
-                }}
-                disabled={!inputPrompt.trim() || loading}
-                aria-label="Send message"
-                style={{
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "14px",
-                  border: "none",
-                  backgroundColor: !inputPrompt.trim() || loading ? "var(--border-color)" : "var(--primary-gold)",
-                  color: !inputPrompt.trim() || loading ? "var(--text-muted)" : "#06080A",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: !inputPrompt.trim() || loading ? "not-allowed" : "pointer",
-                  transition: "all 0.2s ease",
-                  flexShrink: 0,
-                  boxShadow: !inputPrompt.trim() || loading ? "none" : "0 4px 14px rgba(223, 167, 82, 0.35)"
-                }}
-                onMouseOver={(e) => {
-                  if (inputPrompt.trim() && !loading) {
-                    e.currentTarget.style.backgroundColor = "var(--primary-hover)";
-                    e.currentTarget.style.transform = "translateY(-1px)";
-                  }
-                }}
-                onMouseOut={(e) => {
-                  if (inputPrompt.trim() && !loading) {
-                    e.currentTarget.style.backgroundColor = "var(--primary-gold)";
-                    e.currentTarget.style.transform = "translateY(0)";
-                  }
-                }}
-              >
-                <Send size={18} />
-              </button>
-            </div>
-
-            {/* 4. QUICK QUESTIONS SUGGESTION BUTTONS */}
-            <div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "8px",
-                  overflowX: "auto",
-                  paddingBottom: "4px",
-                  scrollbarWidth: "none"
-                }}
-              >
-                {quickQuestions.map((q, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      if (!loading && !isSubmittingRef.current) {
-                        handleSendMessage(q);
-                      }
-                    }}
-                    disabled={loading}
-                    style={{
-                      background: "var(--bg-muted)",
-                      border: "1px solid var(--border-color)",
-                      borderRadius: "20px",
-                      padding: "6px 14px",
-                      color: "var(--text-secondary)",
-                      fontSize: "0.8rem",
-                      fontWeight: 500,
-                      cursor: loading ? "not-allowed" : "pointer",
-                      whiteSpace: "nowrap",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px"
-                    }}
-                    onMouseOver={(e) => {
-                      if (!loading) {
-                        e.currentTarget.style.color = "var(--primary-gold)";
-                        e.currentTarget.style.borderColor = "rgba(223, 167, 82, 0.35)";
-                        e.currentTarget.style.backgroundColor = "rgba(223, 167, 82, 0.08)";
-                      }
-                    }}
-                    onMouseOut={(e) => {
-                      if (!loading) {
-                        e.currentTarget.style.color = "var(--text-secondary)";
-                        e.currentTarget.style.borderColor = "var(--border-color)";
-                        e.currentTarget.style.backgroundColor = "var(--border-color)";
-                      }
-                    }}
-                  >
-                    <span>{q}</span>
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
-        </div>
-
-        {/* ========================================================= */}
-        {/* RIGHT COLUMN: FINANCIAL OVERVIEW & AI INSIGHTS */}
-        {/* ========================================================= */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-          {/* 5. FINANCIAL CONTEXT CARD */}
-          <div
-            className="glass glass-card"
-            style={{
-              padding: "24px",
-              backgroundColor: "var(--bg-card-subtle)",
-              border: "1px solid var(--border-color)",
-              borderRadius: "20px",
-              boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)"
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: "20px"
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <div
-                  style={{
-                    width: "36px",
-                    height: "36px",
-                    borderRadius: "10px",
-                    background: "rgba(223, 167, 82, 0.12)",
-                    border: "1px solid rgba(223, 167, 82, 0.3)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center"
-                  }}
-                >
-                  <Wallet size={18} color="var(--primary-gold)" />
-                </div>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                    Your Financial Overview
-                  </h3>
-                  <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                    Real-time financial profile
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Overview Metric Rows */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              {/* Monthly Income */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "12px 16px",
-                  background: "var(--bg-muted)",
-                  borderRadius: "12px",
-                  border: "1px solid var(--border-color)"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <TrendingUp size={16} color="#22C55E" />
-                  <span style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
-                    Monthly Income
-                  </span>
-                </div>
-                <span
-                  className="font-numeric"
-                  style={{
-                    fontSize: "1.05rem",
-                    fontWeight: 700,
-                    color: "var(--income)",
-                    fontVariantNumeric: "tabular-nums"
-                  }}
-                >
-                  ₹{financialData.monthlyIncome.toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              {/* Monthly Expenses */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "12px 16px",
-                  background: "var(--bg-muted)",
-                  borderRadius: "12px",
-                  border: "1px solid var(--border-color)"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <TrendingDown size={16} color="#EF4444" />
-                  <span style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
-                    Monthly Expenses
-                  </span>
-                </div>
-                <span
-                  className="font-numeric"
-                  style={{
-                    fontSize: "1.05rem",
-                    fontWeight: 700,
-                    color: "var(--expense)",
-                    fontVariantNumeric: "tabular-nums"
-                  }}
-                >
-                  ₹{financialData.monthlyExpenses.toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              {/* Available */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "12px 16px",
-                  background: "rgba(223, 167, 82, 0.06)",
-                  borderRadius: "12px",
-                  border: "1px solid rgba(223, 167, 82, 0.2)"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <PiggyBank size={16} color="var(--primary-gold)" />
-                  <span style={{ fontSize: "0.9rem", color: "var(--text-primary)", fontWeight: 600 }}>
-                    Available
-                  </span>
-                </div>
-                <span
-                  className="font-numeric"
-                  style={{
-                    fontSize: "1.1rem",
-                    fontWeight: 800,
-                    color: "var(--primary-gold)",
-                    fontVariantNumeric: "tabular-nums"
-                  }}
-                >
-                  ₹{financialData.available.toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              {/* Savings Rate */}
-              <div
-                style={{
-                  padding: "14px 16px",
-                  background: "var(--bg-muted)",
-                  borderRadius: "12px",
-                  border: "1px solid var(--border-color)"
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "8px"
-                  }}
-                >
-                  <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                    Savings Rate
-                  </span>
-                  <span
-                    className="font-numeric"
-                    style={{
-                      fontSize: "0.92rem",
-                      fontWeight: 700,
-                      color: "var(--income)",
-                      fontVariantNumeric: "tabular-nums"
-                    }}
-                  >
-                    {financialData.savingsRate}%
-                  </span>
-                </div>
-                <div
-                  style={{
-                    width: "100%",
-                    height: "6px",
-                    background: "var(--bg-muted)",
-                    borderRadius: "4px",
-                    overflow: "hidden"
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${Math.min(100, Math.max(0, financialData.savingsRate))}%`,
-                      height: "100%",
-                      background: "linear-gradient(90deg, #22C55E, #10B981)",
-                      borderRadius: "4px",
-                      transition: "width 0.5s ease"
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-
-        </div>
-      </div>
+        </ModalPortal>
+      )}
     </div>
   );
 }

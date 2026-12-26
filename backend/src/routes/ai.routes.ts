@@ -3,6 +3,7 @@ import { AuthenticatedRequest, requireAuthUser } from '../middleware/auth.middle
 import { createIpRateLimiter } from '../middleware/rateLimit.middleware.js';
 import { User } from '../models/index.js';
 import { generateAIResponse, streamAIResponse } from '../services/ai.service.js';
+import { runGeminiFinancialAnalysis } from '../services/aiAnalysis.service.js';
 import { checkBlockedAiRequest } from '../utils/security.util.js';
 import { createSecurityNotification, recordAuditLog } from '../services/security.service.js';
 
@@ -223,6 +224,23 @@ const handleAIRequest = async (req: AuthenticatedRequest, res: any) => {
     });
   }
 };
+
+router.post('/analyze', async (req: AuthenticatedRequest, res: any) => {
+  try {
+    const result = await runGeminiFinancialAnalysis(
+      req.authUser!.userId,
+      req.authUser!.id,
+      req.body || {}
+    );
+    return res.status(200).json({ success: true, ...result });
+  } catch (error: any) {
+    const status = typeof error?.statusCode === 'number' ? error.statusCode : 500;
+    return res.status(status).json({
+      success: false,
+      message: error?.message || 'Failed to run AI financial analysis.'
+    });
+  }
+});
 
 router.post('/stream', handleStreamingAIRequest);
 router.post('/advisor', handleAIRequest);

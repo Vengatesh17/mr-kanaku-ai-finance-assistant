@@ -81,8 +81,16 @@ export default function FinancialHealthCard({ year, month, monthLabel }) {
         setData(result);
       } catch (err) {
         if (err?.name === 'AbortError' || reqId !== requestSeqRef.current) return;
+        if (import.meta.env?.DEV) {
+          console.warn('[FinancialHealthCard] Diagnostic error:', err?.message || err);
+        }
         setData(null);
-        setError(err?.message || 'Unable to load financial health score.');
+        const rawMsg = String(err?.message || '');
+        const userMessage =
+          rawMsg.toLowerCase().includes('route not found') || err?.status === 404
+            ? 'Financial health service is temporarily unavailable. Please try again shortly.'
+            : rawMsg || 'Unable to load financial health score.';
+        setError(userMessage);
       } finally {
         if (reqId === requestSeqRef.current && !controller.signal.aborted) {
           setLoading(false);

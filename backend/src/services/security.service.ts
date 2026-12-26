@@ -87,12 +87,31 @@ export const createSecurityNotification = async (params: {
   }
 };
 
-export const getNotificationsForUser = async (userId: string, limit = 30) => {
+export const getNotificationsForUser = async (
+  userId: string,
+  limit = 30,
+  options: { category?: string; unread?: boolean; offset?: number } = {}
+) => {
   const uid = userId.trim().toLowerCase();
   const safeLimit = Number.isFinite(limit) ? Math.min(100, Math.max(1, Math.round(limit))) : 30;
+  const safeOffset = Number.isFinite(options.offset) ? Math.max(0, Math.round(options.offset!)) : 0;
+
+  const filter: Record<string, any> = { userId: uid };
+  if (options.category === 'financial') {
+    filter.category = 'financial';
+  } else if (options.category === 'ai') {
+    filter.category = 'ai';
+  } else if (options.category === 'security') {
+    filter.category = { $nin: ['financial', 'ai'] };
+  }
+  if (options.unread === true) {
+    filter.read = false;
+  }
+
   const [items, unreadCount] = await Promise.all([
-    SecurityNotification.find({ userId: uid })
+    SecurityNotification.find(filter)
       .sort({ createdAt: -1 })
+      .skip(safeOffset)
       .limit(safeLimit)
       .lean(),
     SecurityNotification.countDocuments({ userId: uid, read: false })
@@ -104,8 +123,15 @@ export const getNotificationsForUser = async (userId: string, limit = 30) => {
       id: String(n._id),
       severity: n.severity,
       category: n.category,
+      alertType: n.alertType || '',
       title: n.title,
       description: n.description,
+      amountOrPct: n.amountOrPct || '',
+      period: n.period || '',
+      actionUrl: n.actionUrl || '',
+      active: n.active !== false,
+      resolvedAt: n.resolvedAt || null,
+      escalatedFrom: n.escalatedFrom || null,
       requiresAcknowledgement: n.requiresAcknowledgement,
       read: n.read,
       acknowledged: n.acknowledged,
@@ -135,8 +161,14 @@ export const getPendingToastNotifications = async (userId: string) => {
     id: String(n._id),
     severity: n.severity,
     category: n.category,
+    alertType: n.alertType || '',
     title: n.title,
     description: n.description,
+    amountOrPct: n.amountOrPct || '',
+    period: n.period || '',
+    actionUrl: n.actionUrl || '',
+    active: n.active !== false,
+    resolvedAt: n.resolvedAt || null,
     requiresAcknowledgement: n.requiresAcknowledgement,
     read: n.read,
     createdAt: n.createdAt

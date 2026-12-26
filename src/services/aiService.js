@@ -22,7 +22,7 @@ function getAuthHeaders(extra = {}) {
 /**
  * Real-time streaming response from Gemini Flash model via SSE
  */
-export const generateAIStreamResponse = async (prompt, financialContext = null, onChunk = null) => {
+export const generateAIStreamResponse = async (prompt, financialContext = null, onChunk = null, options = {}) => {
   const payload = {
     prompt,
     financialContext,
@@ -30,6 +30,16 @@ export const generateAIStreamResponse = async (prompt, financialContext = null, 
   };
 
   const controller = new AbortController();
+  const externalSignal = options?.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      const abortErr = new Error("Generation stopped.");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
+    externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
@@ -104,21 +114,33 @@ export const generateAIStreamResponse = async (prompt, financialContext = null, 
     }
 
     if (!accumulatedText.trim()) {
+      if (externalSignal?.aborted) {
+        const abortErr = new Error("Generation stopped.");
+        abortErr.name = "AbortError";
+        throw abortErr;
+      }
       return await generateAIResponse(prompt, financialContext);
     }
 
     return accumulatedText.trim();
   } catch (err) {
     clearTimeout(timeoutId);
-    // Do NOT retry blocked/auth/rate-limit errors through fallback endpoint
+    // Do NOT retry blocked/auth/rate-limit/user-cancelled errors through fallback endpoint
     if (err?.status === 401 || err?.status === 403 || err?.status === 429 || err?.blocked) {
       throw err;
     }
     if (err.name === "AbortError") {
+      if (externalSignal?.aborted) {
+        throw err;
+      }
       throw new Error("Request timed out after 25 seconds. Please try again.");
     }
     console.warn("Stream error or fallback needed:", err.message);
     return await generateAIResponse(prompt, financialContext);
+  } finally {
+    if (externalSignal) {
+      externalSignal.removeEventListener("abort", onExternalAbort);
+    }
   }
 };
 
@@ -188,5 +210,69 @@ export const generateAIResponse = async (prompt, financialContext = null) => {
       }
       throw fallbackError;
     }
+  }
+};
+
+
+/**
+ * Structured, backend-validated Gemini AI Financial Health Analysis
+ */
+export const analyzeFinancialHealth = async ({
+  analysisType = "health",
+  month,
+  year,
+  alertId,
+  signal
+} = {}) => {
+  const controller = new AbortController();
+  const onExternalAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const response = await fetch(`${API_URL}/ai/analyze`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      credentials: "include",
+      body: JSON.stringify({
+        analysisType,
+        month,
+        year,
+        alertId
+      }),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(`AI analysis server returned status ${response.status}.`);
+    }
+
+    if (!response.ok || !data.success) {
+      if (data?.sessionExpired) {
+        window.dispatchEvent(new CustomEvent("mr-kanaku-session-expired", { detail: data.message }));
+      }
+      const err = new Error(data?.message || `AI analysis failed (${response.status}).`);
+      err.status = response.status;
+      throw err;
+    }
+
+    return data;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === "AbortError") throw err;
+    if (err.message?.includes("Failed to fetch") || err.message?.includes("NetworkError")) {
+      throw new Error("Cannot connect to backend AI analysis service.");
+    }
+    throw err;
+  } finally {
+    if (signal) signal.removeEventListener("abort", onExternalAbort);
   }
 };
