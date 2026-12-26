@@ -1,4 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
+import mongoose from 'mongoose';
+import { RateLimit } from '../models/index.js';
+import { getClientIp } from '../utils/security.util.js';
 
 interface RateLimitEntry {
   count: number;
@@ -6,56 +9,96 @@ interface RateLimitEntry {
 }
 
 interface RateLimiterOptions {
+  namespace?: string;
   windowMs: number;
   maxRequests: number;
   message?: string;
+  keyGenerator?: (req: Request) => string;
 }
 
 /**
- * Lightweight in-memory IP-based rate limiter (fixed window with automatic cleanup).
+ * Persistent MongoDB-backed rate limiter with automatic in-memory fallback.
+ * Survives server restarts on Render and prevents brute-force floods.
  */
 export const createIpRateLimiter = ({
+  namespace = 'global',
   windowMs,
   maxRequests,
-  message = 'Too many login requests from this IP. Please try again later.'
+  message = 'Too many requests from this IP. Please try again later.',
+  keyGenerator
 }: RateLimiterOptions) => {
-  const hits = new Map<string, RateLimitEntry>();
+  const memoryHits = new Map<string, RateLimitEntry>();
 
-  // Periodic cleanup of expired windows so memory stays bounded
   const cleanupTimer = setInterval(() => {
     const now = Date.now();
-    for (const [ip, entry] of hits.entries()) {
-      if (entry.resetAt <= now) {
-        hits.delete(ip);
-      }
+    for (const [k, entry] of memoryHits.entries()) {
+      if (entry.resetAt <= now) memoryHits.delete(k);
     }
   }, Math.max(windowMs, 60_000));
   cleanupTimer.unref?.();
 
-  return (req: Request, res: Response, next: NextFunction) => {
-    const forwarded = req.headers['x-forwarded-for'];
-    const rawIp =
-      (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') ||
-      req.ip ||
-      req.socket?.remoteAddress ||
-      'unknown';
-
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const rawKey = keyGenerator ? keyGenerator(req) : getClientIp(req);
+    const key = `${namespace}:${rawKey}`;
     const now = Date.now();
-    let entry = hits.get(rawIp);
 
-    if (!entry || entry.resetAt <= now) {
-      entry = { count: 1, resetAt: now + windowMs };
-      hits.set(rawIp, entry);
+    let count = 1;
+    let resetAtMs = now + windowMs;
+
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const nowDate = new Date(now);
+        const existing = await RateLimit.findOne({ key }).lean();
+        if (!existing || existing.resetAt.getTime() <= now) {
+          const nextReset = new Date(now + windowMs);
+          await RateLimit.findOneAndUpdate(
+            { key },
+            { $set: { count: 1, resetAt: nextReset } },
+            { upsert: true, new: true }
+          );
+          count = 1;
+          resetAtMs = nextReset.getTime();
+        } else {
+          const updated = await RateLimit.findOneAndUpdate(
+            { key },
+            { $inc: { count: 1 } },
+            { new: true }
+          ).lean();
+          count = updated?.count || 1;
+          resetAtMs = (updated?.resetAt || existing.resetAt).getTime();
+        }
+        // Keep nowDate referenced cleanly
+        void nowDate;
+      } catch {
+        // Fallback to in-memory counter if MongoDB momentarily fails
+        let entry = memoryHits.get(key);
+        if (!entry || entry.resetAt <= now) {
+          entry = { count: 1, resetAt: now + windowMs };
+          memoryHits.set(key, entry);
+        } else {
+          entry.count += 1;
+        }
+        count = entry.count;
+        resetAtMs = entry.resetAt;
+      }
     } else {
-      entry.count += 1;
+      let entry = memoryHits.get(key);
+      if (!entry || entry.resetAt <= now) {
+        entry = { count: 1, resetAt: now + windowMs };
+        memoryHits.set(key, entry);
+      } else {
+        entry.count += 1;
+      }
+      count = entry.count;
+      resetAtMs = entry.resetAt;
     }
 
-    const remaining = Math.max(0, maxRequests - entry.count);
+    const remaining = Math.max(0, maxRequests - count);
     res.setHeader('X-RateLimit-Limit', String(maxRequests));
     res.setHeader('X-RateLimit-Remaining', String(remaining));
 
-    if (entry.count > maxRequests) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    if (count > maxRequests) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((resetAtMs - now) / 1000));
       res.setHeader('Retry-After', String(retryAfterSeconds));
       return res.status(429).json({
         success: false,
@@ -63,10 +106,11 @@ export const createIpRateLimiter = ({
         rateLimited: true,
         retryAfterSeconds,
         remainingSeconds: retryAfterSeconds,
-        lockUntil: new Date(entry.resetAt).toISOString()
+        lockUntil: new Date(resetAtMs).toISOString()
       });
     }
 
     return next();
   };
 };
+

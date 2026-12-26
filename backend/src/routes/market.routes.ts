@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { requireAuthUser } from '../middleware/auth.middleware.js';
+import { createIpRateLimiter } from '../middleware/rateLimit.middleware.js';
 import {
   getMarketHistory,
   getMarketQuote,
@@ -10,6 +12,13 @@ import {
 const router = Router();
 const validSymbol = /^[A-Za-z0-9][A-Za-z0-9 .:/_-]{0,39}$/;
 const validExchange = /^[A-Za-z0-9 ._-]{1,40}$/;
+
+const marketRateLimiter = createIpRateLimiter({
+  namespace: 'market_api',
+  windowMs: 60 * 1000,
+  maxRequests: 40,
+  message: 'Too many market data requests. Please slow down.'
+});
 
 function sendMarketError(res: any, error: any) {
   const status = error instanceof MarketDataError ? error.statusCode : 502;
@@ -29,6 +38,9 @@ function getInstrument(req: any, res: any) {
 router.get('/status', (_req, res) => {
   res.json({ success: true, configured: isMarketDataConfigured(), provider: 'Twelve Data' });
 });
+
+router.use(requireAuthUser);
+router.use(marketRateLimiter);
 
 router.get('/search', async (req, res) => {
   const query = String(req.query.query || '').trim();

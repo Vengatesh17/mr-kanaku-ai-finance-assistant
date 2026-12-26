@@ -1,5 +1,15 @@
 export { User } from './user.model.js';
-export type { IUser } from './user.model.js';
+export type { IUser, INotificationPreferences, IAiPermissions } from './user.model.js';
+export { Session } from './session.model.js';
+export type { ISession } from './session.model.js';
+export { AuditLog } from './auditLog.model.js';
+export type { IAuditLog } from './auditLog.model.js';
+export { SecurityNotification } from './securityNotification.model.js';
+export type { ISecurityNotification, NotificationSeverity } from './securityNotification.model.js';
+export { AiPendingAction } from './aiPendingAction.model.js';
+export type { IAiPendingAction, AiActionType } from './aiPendingAction.model.js';
+export { RateLimit } from './rateLimit.model.js';
+export type { IRateLimit } from './rateLimit.model.js';
 export { Transaction } from './transaction.model.js';
 export type { ITransaction, TransactionType } from './transaction.model.js';
 export { Budget } from './budget.model.js';

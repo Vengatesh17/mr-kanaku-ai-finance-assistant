@@ -6,14 +6,51 @@ import {
   User,
   ChevronDown,
   AlertTriangle,
-  ArrowUpRight,
+  ShieldAlert,
   ShieldCheck,
+  Info,
   Settings,
   Menu
 } from 'lucide-react';
+import { useSecurityNotifications } from '../context/SecurityNotificationContext';
+
+function formatRelativeTime(isoDate) {
+  if (!isoDate) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000));
+  if (diffSec < 60) return 'Just now';
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+function getNotifVisual(severity) {
+  switch (severity) {
+    case 'critical':
+      return { Icon: ShieldAlert, color: 'var(--error)' };
+    case 'warning':
+      return { Icon: AlertTriangle, color: 'var(--warning)' };
+    case 'success':
+      return { Icon: ShieldCheck, color: 'var(--income)' };
+    default:
+      return { Icon: Info, color: 'var(--gold-text)' };
+  }
+}
 
 export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen = false }) {
   const navigate = useNavigate();
+  const {
+    notifications,
+    unreadCount,
+    pendingAiActions,
+    refreshNotifications,
+    markAsRead,
+    markAllRead,
+    openAiAction
+  } = useSecurityNotifications();
+
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -37,32 +74,7 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const dummyNotifications = [
-    {
-      id: 1,
-      title: 'Dividend Credited',
-      desc: '₹4,250.00 received from MR Wealth Fund',
-      time: '10m ago',
-      icon: ArrowUpRight,
-      color: 'var(--income)'
-    },
-    {
-      id: 2,
-      title: 'Monthly Budget Alert',
-      desc: 'You have reached 80% of your Dining limit',
-      time: '2h ago',
-      icon: AlertTriangle,
-      color: 'var(--warning)'
-    },
-    {
-      id: 3,
-      title: 'Security Verified',
-      desc: '2FA biometric authenticated successfully',
-      time: '1d ago',
-      icon: ShieldCheck,
-      color: 'var(--gold-text)'
-    }
-  ];
+  const totalBadge = unreadCount + pendingAiActions.length;
 
   return (
     <nav className="app-navbar">
@@ -95,22 +107,20 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
               type="button"
               className={`navbar-action-btn ${notificationsOpen ? 'is-open' : ''}`}
               onClick={() => {
-                setNotificationsOpen((open) => !open);
+                const next = !notificationsOpen;
+                setNotificationsOpen(next);
                 setProfileOpen(false);
+                if (next) refreshNotifications();
               }}
-              aria-label="Notifications"
+              aria-label={`Notifications${totalBadge > 0 ? ` (${totalBadge} unread)` : ''}`}
             >
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <Bell size={17} color="var(--gold-text)" />
-                <span style={{
-                  position: 'absolute',
-                  top: -2,
-                  right: -2,
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  background: 'var(--gold)'
-                }} />
+                {totalBadge > 0 && (
+                  <span className="navbar-notif-badge" aria-hidden="true">
+                    {totalBadge > 9 ? '9+' : totalBadge}
+                  </span>
+                )}
               </div>
               <span className="navbar-btn-label">Notifications</span>
             </button>
@@ -118,45 +128,116 @@ export default function Navbar({ onLogout, onToggleMobileMenu, isMobileMenuOpen 
             {notificationsOpen && (
               <div className="navbar-dropdown navbar-dropdown-notif">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>Recent Activity</span>
-                  <span style={{ fontSize: '11px', color: 'var(--gold-text)', cursor: 'pointer', fontWeight: 600 }}>Mark all read</span>
+                  <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    Security & Activity
+                  </span>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        fontSize: '11px',
+                        color: 'var(--gold-text)',
+                        cursor: 'pointer',
+                        fontWeight: 600,
+                        padding: 0
+                      }}
+                    >
+                      Mark all read
+                    </button>
+                  )}
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {dummyNotifications.map((notif) => {
-                    const NIcon = notif.icon;
-                    return (
-                      <div key={notif.id} style={{
-                        display: 'flex',
-                        gap: '12px',
-                        padding: '10px',
-                        borderRadius: '10px',
-                        background: 'var(--bg-card-subtle)',
-                        border: '1px solid var(--border-color)',
-                        alignItems: 'flex-start'
-                      }}>
-                        <div style={{
-                          width: '28px',
-                          height: '28px',
-                          borderRadius: '8px',
-                          background: 'var(--bg-muted)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0
-                        }}>
-                          <NIcon size={15} color={notif.color} />
+                {/* Pending AI action approvals */}
+                {pendingAiActions.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '10px' }}>
+                    {pendingAiActions.map((act) => (
+                      <button
+                        key={act.actionId}
+                        type="button"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          openAiAction(act);
+                        }}
+                        className="navbar-notif-item is-unread"
+                        style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderColor: 'var(--gold-border)' }}
+                      >
+                        <div className="navbar-notif-icon">
+                          <ShieldAlert size={15} color="var(--gold-text)" />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-primary)' }}>{notif.title}</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)', flexShrink: 0 }}>{notif.time}</span>
+                          <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--gold-text)' }}>
+                            Action Required: {act.title}
                           </div>
-                          <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '3px 0 0', lineHeight: 1.4 }}>{notif.desc}</p>
+                          <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '2px 0 0' }}>
+                            Tap to review and approve or reject
+                          </p>
                         </div>
-                      </div>
-                    );
-                  })}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '300px', overflowY: 'auto' }}>
+                  {notifications.length === 0 ? (
+                    <div style={{ padding: '18px 8px', textAlign: 'center', fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                      No security alerts right now.
+                    </div>
+                  ) : (
+                    notifications.slice(0, 15).map((notif) => {
+                      const { Icon: NIcon, color } = getNotifVisual(notif.severity);
+                      return (
+                        <div
+                          key={notif.id}
+                          onClick={() => {
+                            if (!notif.read) markAsRead(notif.id);
+                          }}
+                          className={`navbar-notif-item ${!notif.read ? 'is-unread' : ''}`}
+                          style={{ cursor: !notif.read ? 'pointer' : 'default' }}
+                        >
+                          <div className="navbar-notif-icon">
+                            <NIcon size={15} color={color} />
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                              <span style={{ fontSize: '12.5px', fontWeight: notif.read ? 600 : 700, color: 'var(--text-primary)' }}>
+                                {notif.title}
+                              </span>
+                              <span style={{ fontSize: '10px', color: 'var(--text-muted)', flexShrink: 0 }}>
+                                {formatRelativeTime(notif.createdAt)}
+                              </span>
+                            </div>
+                            <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '3px 0 0', lineHeight: 1.4 }}>
+                              {notif.description}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--border-color)', textAlign: 'right' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotificationsOpen(false);
+                      navigate('/settings');
+                    }}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: 'var(--text-secondary)',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: 0
+                    }}
+                  >
+                    Manage security settings →
+                  </button>
                 </div>
               </div>
             )}

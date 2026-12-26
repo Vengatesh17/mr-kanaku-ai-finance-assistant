@@ -1,12 +1,11 @@
 import { transactionService } from './transactionService';
 import { budgetService } from './budgetService';
+import { API_URL } from './apiConfig';
 
-const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
 const REQUEST_TIMEOUT_MS = 15000;
 
 function getAuthHeaders() {
   const token = localStorage.getItem('auth_token');
-  const userId = transactionService.getCurrentUserId();
 
   if (!token || !token.trim()) {
     throw new Error('Authentication required. Please log in to view reports.');
@@ -14,8 +13,7 @@ function getAuthHeaders() {
 
   return {
     'Content-Type': 'application/json',
-    Authorization: `Bearer ${token.trim()}`,
-    'X-User-Id': userId
+    Authorization: `Bearer ${token.trim()}`
   };
 }
 
@@ -52,6 +50,7 @@ async function apiRequest(path, options = {}) {
     const response = await fetch(`${API_URL}${path}`, {
       method: options.method || 'GET',
       headers,
+      credentials: 'include',
       body: options.body ? JSON.stringify(options.body) : undefined,
       signal: controller.signal
     });

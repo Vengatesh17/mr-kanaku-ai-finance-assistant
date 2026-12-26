@@ -146,7 +146,7 @@ export default function AppNavigator({ isAuthenticated, onLogin, onLogout }) {
             />
             <Route
               path="/settings"
-              element={isAuthenticated ? <Settings /> : <Navigate to="/login" />}
+              element={isAuthenticated ? <Settings onLogout={onLogout} /> : <Navigate to="/login" />}
             />
             <Route
               path="/profile"

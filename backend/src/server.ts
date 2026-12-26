@@ -1,5 +1,7 @@
 import express, { Application } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import { config } from './config/env.config.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
@@ -9,28 +11,50 @@ import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
 
 const app: Application = express();
 
-// ==========================================
-// Middleware Configuration
-// ==========================================
+// Trust Render's reverse proxy for accurate req.ip and HTTPS detection
+app.set('trust proxy', 1);
 
-// Configure CORS for frontend access
-const allowedOrigins = [
-  config.frontendUrl,
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:3000'
-];
+// ==========================================
+// Security & Core Middleware
+// ==========================================
+app.disable('x-powered-by');
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' }
+  })
+);
+
+// Enforce HTTPS redirect on production when behind reverse proxy
+if (config.isProduction) {
+  app.use((req, res, next) => {
+    const proto = req.headers['x-forwarded-proto'];
+    if (proto && proto !== 'https') {
+      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+    }
+    return next();
+  });
+}
+
+// Configure restricted CORS for approved frontend origins
+const allowedOrigins = Array.from(
+  new Set([
+    ...config.allowedOrigins,
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:5175',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3000'
+  ])
+);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, Postman) or matching allowed list
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(null, true); // Permissive in development
-      }
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      if (!config.isProduction) return callback(null, true);
+      return callback(new Error('Origin not allowed by CORS policy.'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -38,37 +62,33 @@ app.use(
   })
 );
 
-// Body Parsers
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Cookies & Bounded Body Parsers (prevents oversized payload attacks)
+app.use(cookieParser());
+app.use(express.json({ limit: '256kb' }));
+app.use(express.urlencoded({ extended: true, limit: '256kb' }));
 
 // ==========================================
 // API Routes
 // ==========================================
-
 app.use('/api/auth', authRoutes);
 app.use('/api', apiRouter);
 
 // ==========================================
 // Error Handling Middleware
 // ==========================================
-
 app.use(notFoundHandler);
 app.use(errorHandler);
 
 // ==========================================
 // Server Initialization
 // ==========================================
-
 const PORT = Number(process.env.PORT) || 5000;
 const HOST = '0.0.0.0';
 
 const startServer = async () => {
   try {
-    // 1. Connect to MongoDB Atlas before starting HTTP server
     await connectDatabase();
 
-    // 2. Start Express HTTP Server only after MongoDB connects successfully
     const server = app.listen(PORT, HOST, () => {
       console.log(`==========================================`);
       console.log(`🚀 MR Kanaku Finance Backend Server Running`);
@@ -81,14 +101,11 @@ const startServer = async () => {
       console.log(`==========================================`);
     });
 
-    // Graceful Shutdown
     const handleShutdown = async (signal: string) => {
       console.log(`\n${signal} signal received. Closing HTTP server and MongoDB connection...`);
       server.close(async () => {
-        console.log('HTTP server closed.');
         try {
           await disconnectDatabase();
-          console.log('MongoDB connection closed.');
         } catch (err) {
           console.error('Error closing MongoDB connection:', err);
         }

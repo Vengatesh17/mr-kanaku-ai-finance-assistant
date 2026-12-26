@@ -1,5 +1,19 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
+export interface INotificationPreferences {
+  loginAlerts: boolean;
+  securityChanges: boolean;
+  aiActionAlerts: boolean;
+  sessionAlerts: boolean;
+}
+
+export interface IAiPermissions {
+  allowReadAnalysis: boolean;
+  allowBudgetSuggestions: boolean;
+  allowGoalAnalysis: boolean;
+  allowReportGeneration: boolean;
+}
+
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -7,6 +21,17 @@ export interface IUser extends Document {
   failedLoginAttempts: number;
   lockUntil: Date | null;
   lockoutLevel: number;
+  twoFactorEnabled: boolean;
+  twoFactorSecretEncrypted: string | null;
+  twoFactorPendingSecretEncrypted: string | null;
+  twoFactorLastUsedStep: number | null;
+  recoveryCodeHashes: string[];
+  passwordResetTokenHash: string | null;
+  passwordResetExpiresAt: Date | null;
+  passwordChangedAt: Date | null;
+  knownDevices: string[];
+  notificationPreferences: INotificationPreferences;
+  aiPermissions: IAiPermissions;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,6 +69,60 @@ const userSchema = new Schema<IUser>(
       type: Number,
       default: 0,
       min: 0
+    },
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false
+    },
+    twoFactorSecretEncrypted: {
+      type: String,
+      default: null,
+      select: false
+    },
+    twoFactorPendingSecretEncrypted: {
+      type: String,
+      default: null,
+      select: false
+    },
+    twoFactorLastUsedStep: {
+      type: Number,
+      default: null,
+      select: false
+    },
+    recoveryCodeHashes: {
+      type: [String],
+      default: [],
+      select: false
+    },
+    passwordResetTokenHash: {
+      type: String,
+      default: null,
+      select: false
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      default: null,
+      select: false
+    },
+    passwordChangedAt: {
+      type: Date,
+      default: null
+    },
+    knownDevices: {
+      type: [String],
+      default: []
+    },
+    notificationPreferences: {
+      loginAlerts: { type: Boolean, default: true },
+      securityChanges: { type: Boolean, default: true },
+      aiActionAlerts: { type: Boolean, default: true },
+      sessionAlerts: { type: Boolean, default: true }
+    },
+    aiPermissions: {
+      allowReadAnalysis: { type: Boolean, default: true },
+      allowBudgetSuggestions: { type: Boolean, default: true },
+      allowGoalAnalysis: { type: Boolean, default: true },
+      allowReportGeneration: { type: Boolean, default: true }
     }
   },
   {

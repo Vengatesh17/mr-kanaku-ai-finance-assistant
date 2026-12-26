@@ -9,7 +9,9 @@ import {
   Check,
   X,
   AlertCircle,
-  Clock
+  Clock,
+  ShieldCheck,
+  KeyRound
 } from 'lucide-react';
 import { authService } from '../services/authService';
 
@@ -44,7 +46,17 @@ export default function Login({ onLogin }) {
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
-  const [resetSent, setResetSent] = useState(false);
+  const [resetStep, setResetStep] = useState('request'); // 'request' | 'confirm' | 'done'
+  const [resetMessage, setResetMessage] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+
+  // Optional 2FA login challenge state (shown ONLY if user enabled 2FA)
+  const [twoFactorChallengeToken, setTwoFactorChallengeToken] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [useRecoveryCode, setUseRecoveryCode] = useState(false);
 
   const isLocked = remainingSeconds > 0;
 
@@ -112,6 +124,12 @@ export default function Login({ onLogin }) {
     try {
       const result = await authService.login({ email, password });
       clearLockDisplay(email);
+      if (result.requiresTwoFactor && result.challengeToken) {
+        setTwoFactorChallengeToken(result.challengeToken);
+        setTwoFactorCode('');
+        setUseRecoveryCode(false);
+        return;
+      }
       onLogin(result.user.email, result.user.name, result.token, result.user.id);
       navigate('/dashboard');
     } catch (err) {
@@ -140,18 +158,76 @@ export default function Login({ onLogin }) {
     }
   };
 
+  const handleTwoFactorSubmit = async (e) => {
+    e.preventDefault();
+    if (loading || !twoFactorCode.trim()) return;
+    setError('');
+    setLoading(true);
+    try {
+      const result = await authService.verify2FALogin({
+        challengeToken: twoFactorChallengeToken,
+        code: useRecoveryCode ? undefined : twoFactorCode.trim(),
+        recoveryCode: useRecoveryCode ? twoFactorCode.trim() : undefined
+      });
+      setTwoFactorChallengeToken('');
+      setTwoFactorCode('');
+      onLogin(result.user.email, result.user.name, result.token, result.user.id);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Invalid verification code.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSocialLogin = (provider) => {
     setError(`${provider} login is not configured yet. Please sign in with your email and password.`);
   };
 
-  const handleResetSubmit = (e) => {
+  const handleResetRequestSubmit = async (e) => {
     e.preventDefault();
-    setResetSent(true);
-    setTimeout(() => {
-      setForgotModalOpen(false);
-      setResetSent(false);
-      setResetEmail('');
-    }, 2000);
+    setResetError('');
+    setResetBusy(true);
+    try {
+      const res = await authService.forgotPassword(resetEmail.trim());
+      setResetMessage(res.message || 'If an account exists for that email, recovery instructions have been prepared.');
+      if (res.devResetToken) {
+        setResetToken(res.devResetToken);
+      }
+      setResetStep('confirm');
+    } catch (err) {
+      setResetError(err.message || 'Failed to request password recovery.');
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const handleResetConfirmSubmit = async (e) => {
+    e.preventDefault();
+    setResetError('');
+    setResetBusy(true);
+    try {
+      const res = await authService.resetPassword({
+        token: resetToken.trim(),
+        newPassword: resetNewPassword
+      });
+      setResetMessage(res.message || 'Password reset successfully. Please sign in.');
+      setResetStep('done');
+    } catch (err) {
+      setResetError(err.message || 'Failed to reset password.');
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const closeForgotModal = () => {
+    setForgotModalOpen(false);
+    setResetStep('request');
+    setResetMessage('');
+    setResetError('');
+    setResetToken('');
+    setResetNewPassword('');
+    setResetEmail('');
   };
 
   return (
@@ -292,7 +368,122 @@ export default function Login({ onLogin }) {
           </div>
         )}
 
-        {/* Login Form */}
+        {/* Login Form or Optional 2FA Challenge */}
+        {twoFactorChallengeToken ? (
+          <form onSubmit={handleTwoFactorSubmit}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '12px 14px',
+              borderRadius: '12px',
+              background: 'var(--gold-soft)',
+              border: '1px solid var(--gold-border)',
+              color: 'var(--text-primary)',
+              fontSize: '0.84rem',
+              marginBottom: '18px'
+            }}>
+              <ShieldCheck size={18} color="var(--gold-text)" style={{ flexShrink: 0 }} />
+              <span>
+                {useRecoveryCode
+                  ? 'Enter one of your single-use recovery codes.'
+                  : 'Enter the 6-digit code from your authenticator app.'}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px', textAlign: 'left' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }} htmlFor="login-2fa-code">
+                {useRecoveryCode ? 'Recovery Code' : '6-Digit Verification Code'}
+              </label>
+              <div style={{
+                width: '100%',
+                height: '52px',
+                backgroundColor: 'var(--bg-card-subtle)',
+                border: '1px solid var(--border-color)',
+                borderRadius: '14px',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '0 16px',
+                gap: '12px',
+                boxSizing: 'border-box'
+              }}>
+                <KeyRound size={18} color="#7E7E88" style={{ flexShrink: 0 }} />
+                <input
+                  id="login-2fa-code"
+                  type="text"
+                  inputMode={useRecoveryCode ? 'text' : 'numeric'}
+                  maxLength={useRecoveryCode ? 20 : 6}
+                  placeholder={useRecoveryCode ? 'XXXX-XXXX' : '123456'}
+                  value={twoFactorCode}
+                  onChange={(e) =>
+                    setTwoFactorCode(
+                      useRecoveryCode
+                        ? e.target.value
+                        : e.target.value.replace(/\D/g, '').slice(0, 6)
+                    )
+                  }
+                  required
+                  autoFocus
+                  style={{
+                    flex: 1,
+                    background: 'transparent',
+                    border: 'none',
+                    outline: 'none',
+                    color: 'var(--text-primary)',
+                    fontSize: '1rem',
+                    letterSpacing: useRecoveryCode ? '0.06em' : '0.2em',
+                    fontFamily: 'inherit',
+                    padding: 0
+                  }}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || !twoFactorCode.trim()}
+              style={{
+                width: '100%',
+                height: '52px',
+                background: 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
+                color: '#0F0F12',
+                border: 'none',
+                borderRadius: '14px',
+                fontSize: '0.96rem',
+                fontWeight: 700,
+                cursor: loading ? 'not-allowed' : 'pointer',
+                marginBottom: '12px'
+              }}
+            >
+              {loading ? 'Verifying...' : 'Verify & Sign In'}
+            </button>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setUseRecoveryCode((v) => !v);
+                  setTwoFactorCode('');
+                  setError('');
+                }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--gold-text)', cursor: 'pointer', fontWeight: 600, padding: 0 }}
+              >
+                {useRecoveryCode ? 'Use authenticator code' : 'Use recovery code'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTwoFactorChallengeToken('');
+                  setTwoFactorCode('');
+                  setError('');
+                }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}
+              >
+                Back to login
+              </button>
+            </div>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit}>
           {/* Email Field */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px', textAlign: 'left' }}>
@@ -520,6 +711,7 @@ export default function Login({ onLogin }) {
             )}
           </button>
         </form>
+        )}
 
         {/* Social Login Divider */}
         <div style={{
@@ -625,7 +817,7 @@ export default function Login({ onLogin }) {
 
       </div>
 
-      {/* Forgot Password Modal with Luxury Dark Glass Styling */}
+      {/* Forgot Password Modal */}
       {forgotModalOpen && (
         <div style={{
           position: 'fixed',
@@ -643,19 +835,19 @@ export default function Login({ onLogin }) {
         }}>
           <div style={{
             width: '100%',
-            maxWidth: '380px',
-            backgroundColor: 'var(--bg-card-subtle)',
-            border: '1px solid rgba(223, 167, 82, 0.3)',
-            borderRadius: '24px',
+            maxWidth: '400px',
+            backgroundColor: 'var(--bg-modal)',
+            border: '1px solid var(--gold-border)',
+            borderRadius: '20px',
             padding: '28px 24px',
             position: 'relative',
             boxShadow: 'var(--shadow-card)',
             boxSizing: 'border-box',
             textAlign: 'left'
           }}>
-            <button 
+            <button
               type="button"
-              onClick={() => setForgotModalOpen(false)}
+              onClick={closeForgotModal}
               aria-label="Close modal"
               style={{
                 position: 'absolute',
@@ -671,74 +863,83 @@ export default function Login({ onLogin }) {
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
               Reset Password
             </h3>
-            <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: '0 0 20px 0', lineHeight: 1.4 }}>
-              Enter your email to receive a secure recovery link.
-            </p>
 
-            {resetSent ? (
-              <div style={{
-                padding: '14px',
-                borderRadius: '12px',
-                backgroundColor: 'rgba(34, 197, 94, 0.12)',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
-                color: 'var(--income)',
-                fontSize: '0.88rem',
-                textAlign: 'center'
-              }}>
-                Password reset link has been sent to your email!
-              </div>
-            ) : (
-              <form onSubmit={handleResetSubmit}>
+            {resetStep === 'request' && (
+              <form onSubmit={handleResetRequestSubmit}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 18px 0', lineHeight: 1.45 }}>
+                  Enter your account email to initiate a secure, single-use password recovery.
+                </p>
+                {resetError && <div className="security-inline-error" style={{ marginBottom: '12px' }}>{resetError}</div>}
                 <div style={{
                   width: '100%',
-                  height: '48px',
-                  backgroundColor: 'var(--bg-card-subtle)',
+                  height: '46px',
+                  backgroundColor: 'var(--bg-input)',
                   border: '1px solid var(--border-color)',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   display: 'flex',
                   alignItems: 'center',
                   padding: '0 14px',
                   gap: '10px',
-                  marginBottom: '18px'
+                  marginBottom: '16px',
+                  boxSizing: 'border-box'
                 }}>
                   <Mail size={16} color="#7E7E88" />
-                  <input 
+                  <input
                     type="email"
                     placeholder="Enter your email"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     required
-                    style={{
-                      flex: 1,
-                      background: 'transparent',
-                      border: 'none',
-                      outline: 'none',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.9rem'
-                    }}
+                    style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: '0.9rem' }}
                   />
                 </div>
-
-                <button 
-                  type="submit"
-                  style={{
-                    width: '100%',
-                    height: '46px',
-                    background: 'linear-gradient(135deg, #F0BA54 0%, #D8982D 100%)',
-                    color: 'var(--gold-btn-text)',
-                    border: 'none',
-                    borderRadius: '12px',
-                    fontSize: '0.92rem',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  Send Reset Link
+                <button type="submit" disabled={resetBusy} className="security-btn-primary" style={{ width: '100%', height: '44px' }}>
+                  {resetBusy ? 'Preparing...' : 'Continue'}
                 </button>
               </form>
+            )}
+
+            {resetStep === 'confirm' && (
+              <form onSubmit={handleResetConfirmSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div className="security-info-callout">{resetMessage}</div>
+                {resetError && <div className="security-inline-error">{resetError}</div>}
+                <label className="security-field">
+                  <span>Recovery Token</span>
+                  <input
+                    type="text"
+                    placeholder="Paste single-use reset token"
+                    value={resetToken}
+                    onChange={(e) => setResetToken(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="security-field">
+                  <span>New Password</span>
+                  <input
+                    type="password"
+                    minLength={6}
+                    placeholder="At least 6 characters"
+                    value={resetNewPassword}
+                    onChange={(e) => setResetNewPassword(e.target.value)}
+                    required
+                  />
+                </label>
+                <button type="submit" disabled={resetBusy} className="security-btn-primary" style={{ width: '100%', height: '44px' }}>
+                  {resetBusy ? 'Resetting...' : 'Reset Password'}
+                </button>
+              </form>
+            )}
+
+            {resetStep === 'done' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div className="security-inline-success">{resetMessage}</div>
+                <button type="button" onClick={closeForgotModal} className="security-btn-primary" style={{ width: '100%', height: '44px' }}>
+                  Back to Login
+                </button>
+              </div>
             )}
           </div>
         </div>

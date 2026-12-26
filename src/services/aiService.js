@@ -1,5 +1,23 @@
-const API_URL = import.meta.env?.VITE_API_URL || "http://localhost:5000/api";
+import { API_URL } from './apiConfig';
+
 const REQUEST_TIMEOUT_MS = 25000;
+
+function getAuthHeaders(extra = {}) {
+  let token = "";
+  try {
+    token = (localStorage.getItem("auth_token") || "").trim();
+  } catch {
+    // ignore storage errors
+  }
+  const headers = {
+    "Content-Type": "application/json",
+    ...extra,
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
 
 /**
  * Real-time streaming response from Gemini Flash model via SSE
@@ -17,10 +35,8 @@ export const generateAIStreamResponse = async (prompt, financialContext = null, 
   try {
     const response = await fetch(`${API_URL}/ai/stream`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "text/event-stream"
-      },
+      headers: getAuthHeaders({ Accept: "text/event-stream" }),
+      credentials: "include",
       body: JSON.stringify(payload),
       signal: controller.signal
     });
@@ -29,11 +45,19 @@ export const generateAIStreamResponse = async (prompt, financialContext = null, 
 
     if (!response.ok) {
       let errorMsg = `Server error ${response.status}`;
+      let blocked = false;
       try {
         const errorJson = await response.json();
         errorMsg = errorJson.message || errorMsg;
+        blocked = Boolean(errorJson.blocked);
+        if (errorJson.sessionExpired) {
+          window.dispatchEvent(new CustomEvent("mr-kanaku-session-expired", { detail: errorMsg }));
+        }
       } catch {}
-      throw new Error(errorMsg);
+      const err = new Error(errorMsg);
+      err.status = response.status;
+      err.blocked = blocked;
+      throw err;
     }
 
     if (!response.body) {
@@ -86,11 +110,14 @@ export const generateAIStreamResponse = async (prompt, financialContext = null, 
     return accumulatedText.trim();
   } catch (err) {
     clearTimeout(timeoutId);
-    console.warn("Stream error or fallback needed:", err.message);
+    // Do NOT retry blocked/auth/rate-limit errors through fallback endpoint
+    if (err?.status === 401 || err?.status === 403 || err?.status === 429 || err?.blocked) {
+      throw err;
+    }
     if (err.name === "AbortError") {
       throw new Error("Request timed out after 25 seconds. Please try again.");
     }
-    // Graceful fallback to non-streaming endpoint
+    console.warn("Stream error or fallback needed:", err.message);
     return await generateAIResponse(prompt, financialContext);
   }
 };
@@ -111,9 +138,8 @@ export const generateAIResponse = async (prompt, financialContext = null) => {
     try {
       const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: getAuthHeaders(),
+        credentials: "include",
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
@@ -128,13 +154,19 @@ export const generateAIResponse = async (prompt, financialContext = null) => {
       }
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || `AI request failed with status ${response.status}`);
+        if (data.sessionExpired) {
+          window.dispatchEvent(new CustomEvent("mr-kanaku-session-expired", { detail: data.message }));
+        }
+        const err = new Error(data.message || `AI request failed with status ${response.status}`);
+        err.status = response.status;
+        err.blocked = Boolean(data.blocked);
+        throw err;
       }
 
       return data.response;
     } catch (err) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
+      if (err.name === "AbortError") {
         throw new Error("Request timed out after 25 seconds. Please try again.");
       }
       throw err;
@@ -144,6 +176,9 @@ export const generateAIResponse = async (prompt, financialContext = null) => {
   try {
     return await executeFetch("/ai/advisor");
   } catch (primaryError) {
+    if (primaryError?.status === 401 || primaryError?.status === 403 || primaryError?.status === 429 || primaryError?.blocked) {
+      throw primaryError;
+    }
     try {
       return await executeFetch("/ai");
     } catch (fallbackError) {

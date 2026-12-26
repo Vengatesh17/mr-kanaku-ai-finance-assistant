@@ -1,8 +1,9 @@
 import React from 'react';
 import { User } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import SecuritySettings from '../components/SecuritySettings';
 
-export default function Settings() {
+export default function Settings({ onLogout }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const userName = localStorage.getItem('mr_kanaku_user_name') || 'MR Kanaku User';
   const userEmail = localStorage.getItem('mr_kanaku_user_email') || 'Authenticated Account';
@@ -41,8 +42,11 @@ export default function Settings() {
         </select>
       </section>
 
+      {/* Security Section */}
+      <SecuritySettings onLogout={onLogout} />
+
       {/* Account Information Section */}
-      <section className="glass glass-card" style={{ padding: '20px 24px' }}>
+      <section className="glass glass-card" style={{ padding: '20px 24px', marginTop: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div
             style={{
@@ -74,4 +78,3 @@ export default function Settings() {
     </div>
   );
 }
-

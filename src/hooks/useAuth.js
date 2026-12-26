@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { authService } from '../services/authService';
 
 /**
- * Custom hook to manage authenticated user session backed by MongoDB Atlas & JWT.
+ * Custom hook to manage authenticated user session backed by MongoDB Atlas,
+ * server-side Session records, HttpOnly cookies, and JWT.
  */
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -17,7 +18,7 @@ export function useAuth() {
     return localStorage.getItem('mr_kanaku_user_name') || '';
   });
 
-  const logout = useCallback(() => {
+  const clearLocalSession = useCallback(() => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('mr_kanaku_user_email');
     localStorage.removeItem('mr_kanaku_user_name');
@@ -26,6 +27,16 @@ export function useAuth() {
     setUserEmail('');
     setUserName('');
   }, []);
+
+  const logout = useCallback(async () => {
+    const token = localStorage.getItem('auth_token');
+    clearLocalSession();
+    try {
+      await authService.logout(token);
+    } catch {
+      // Backend session may already be expired/revoked
+    }
+  }, [clearLocalSession]);
 
   // Verify existing token against backend /api/auth/me on startup
   useEffect(() => {
@@ -55,16 +66,24 @@ export function useAuth() {
       })
       .catch((err) => {
         if (cancelled) return;
-        // Clear stale/invalid/expired tokens (e.g. old local mock tokens)
         if (err?.status === 401 || err?.status === 404) {
-          logout();
+          clearLocalSession();
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [logout]);
+  }, [clearLocalSession]);
+
+  // Auto-sign-out when backend reports revoked/expired session
+  useEffect(() => {
+    const onSessionExpired = () => {
+      clearLocalSession();
+    };
+    window.addEventListener('mr-kanaku-session-expired', onSessionExpired);
+    return () => window.removeEventListener('mr-kanaku-session-expired', onSessionExpired);
+  }, [clearLocalSession]);
 
   useEffect(() => {
     const handleStorageChange = () => {
@@ -96,6 +115,7 @@ export function useAuth() {
       localStorage.setItem('mr_kanaku_user_id', userId);
     }
     setIsAuthenticated(Boolean(token || localStorage.getItem('auth_token')));
+    window.dispatchEvent(new CustomEvent('mr-kanaku-security-refresh'));
   };
 
   return {

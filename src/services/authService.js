@@ -1,20 +1,31 @@
-const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
+import { API_URL } from './apiConfig';
+
 const REQUEST_TIMEOUT_MS = 15000;
+
+function getStoredToken() {
+  try {
+    return (localStorage.getItem('auth_token') || '').trim();
+  } catch {
+    return '';
+  }
+}
 
 async function authRequest(endpoint, { method = 'GET', body, token } = {}) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   const headers = { 'Content-Type': 'application/json' };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  const authToken = token || getStoredToken();
+  if (authToken && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/register') && !endpoint.startsWith('/auth/2fa/verify-login') && !endpoint.startsWith('/auth/forgot-password') && !endpoint.startsWith('/auth/reset-password')) {
+    headers.Authorization = `Bearer ${authToken}`;
   }
 
   try {
     const response = await fetch(`${API_URL}${endpoint}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'include',
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal
     });
 
@@ -32,6 +43,7 @@ async function authRequest(endpoint, { method = 'GET', body, token } = {}) {
       error.status = response.status;
       if (payload.locked) error.locked = true;
       if (payload.rateLimited) error.rateLimited = true;
+      if (payload.sessionExpired) error.sessionExpired = true;
       if (payload.lockUntil) error.lockUntil = payload.lockUntil;
       if (typeof payload.remainingSeconds === 'number') {
         error.remainingSeconds = payload.remainingSeconds;
@@ -68,9 +80,67 @@ export const authService = {
       body: { email, password }
     }),
 
+  verify2FALogin: ({ challengeToken, code, recoveryCode }) =>
+    authRequest('/auth/2fa/verify-login', {
+      method: 'POST',
+      body: { challengeToken, code, recoveryCode }
+    }),
+
+  logout: (token) =>
+    authRequest('/auth/logout', {
+      method: 'POST',
+      token
+    }),
+
+  logoutAll: () =>
+    authRequest('/auth/logout-all', {
+      method: 'POST'
+    }),
+
   getMe: (token) =>
     authRequest('/auth/me', {
       method: 'GET',
       token
+    }),
+
+  changePassword: ({ currentPassword, newPassword }) =>
+    authRequest('/auth/change-password', {
+      method: 'POST',
+      body: { currentPassword, newPassword }
+    }),
+
+  forgotPassword: (email) =>
+    authRequest('/auth/forgot-password', {
+      method: 'POST',
+      body: { email }
+    }),
+
+  resetPassword: ({ token, newPassword }) =>
+    authRequest('/auth/reset-password', {
+      method: 'POST',
+      body: { token, newPassword }
+    }),
+
+  setup2FA: () =>
+    authRequest('/auth/2fa/setup', {
+      method: 'POST'
+    }),
+
+  enable2FA: (code) =>
+    authRequest('/auth/2fa/enable', {
+      method: 'POST',
+      body: { code }
+    }),
+
+  disable2FA: ({ currentPassword, code }) =>
+    authRequest('/auth/2fa/disable', {
+      method: 'POST',
+      body: { currentPassword, code }
+    }),
+
+  regenerateRecoveryCodes: (currentPassword) =>
+    authRequest('/auth/2fa/recovery-codes/regenerate', {
+      method: 'POST',
+      body: { currentPassword }
     })
 };
