@@ -811,12 +811,98 @@ textarea:focus {
   padding: 0;
 }
 
+/* Dashboard Mobile Layout Helpers */
 .dashboard-header-actions,
 .ai-banner-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.dashboard-period-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dashboard-select-compact {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.dashboard-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.dashboard-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.dashboard-spending-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-allocations-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.dashboard-allocation-chip {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+[data-theme='light'] .dashboard-allocation-chip {
+  background: #FFFFFF;
+  border-color: #EAD9A5;
+}
+
+@media (max-width: 1120px) {
+  .dashboard-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-two-col-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-kpi-grid,
+  .dashboard-allocations-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-spending-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dashboard-spending-donut-wrap {
+    margin: 0 auto;
+  }
 }
 
 /* ==========================================
@@ -1356,4 +1442,77 @@ textarea:focus {
   color: var(--error);
   border-color: var(--error-border);
   background: var(--error-soft);
+}
+
+/* ==========================================
+   Monthly Income Advisor Modal Styles
+   ========================================== */
+.advisor-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background-color: var(--overlay-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.advisor-modal-card {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--bg-modal);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  box-shadow: var(--shadow-dropdown);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.advisor-modal-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.advisor-pillar-needs {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60A5FA;
+}
+
+.advisor-pillar-wants {
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: #C084FC;
+}
+
+.advisor-pillar-savings {
+  background: var(--savings-soft);
+  border: 1px solid var(--savings-border);
+  color: var(--savings);
+}
+
+[data-theme='light'] .advisor-pillar-needs {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+}
+
+[data-theme='light'] .advisor-pillar-wants {
+  background: #FAF5FF;
+  border-color: #E9D5FF;
+  color: #7E22CE;
+}
+
+@media (max-width: 600px) {
+  .advisor-modal-pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

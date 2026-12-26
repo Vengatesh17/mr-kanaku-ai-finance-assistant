@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus,
@@ -21,224 +21,69 @@ import {
   Layers,
   PieChart as PieChartIcon,
   Trash2,
-  ChevronDown,
   Pencil,
   X,
-  Sparkles
+  Sparkles,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  PiggyBank
 } from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from 'recharts';
 import { transactionService } from '../services/transactionService';
 import { budgetService } from '../services/budgetService';
+import { useTheme } from '../context/ThemeContext';
+import { formatCompactNumber, formatCurrency } from '../utils/formatters';
 import AddTransactionModal from '../components/AddTransactionModal';
-import AiAdvisorLogo from '../components/AiAdvisorLogo';
 import AiIncomeBudgetModal from '../components/AiIncomeBudgetModal';
 
-function DashboardDynamicAmount({ 
-  amount, 
-  color = 'var(--text-primary)', 
-  maxFontSize = 2.2, 
-  minFontSize = 0.72 
-}) {
-  const containerRef = React.useRef(null);
-  const textRef = React.useRef(null);
-
-  const formatVal = (val) => {
-    const num = parseFloat(val) || 0;
-    const absVal = Math.abs(num);
-    const formatted = absVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return num < 0 ? `-₹${formatted}` : `₹${formatted}`;
-  };
-
-  const formattedAmount = formatVal(amount);
-
-  // Compute adaptive base CSS clamp font size according to string length
-  const getAdaptiveBaseFontSize = (str) => {
-    const len = str.length;
-    if (len <= 8) return 'clamp(1.65rem, 2.2vw, 2.15rem)';     // e.g. ₹0.00, ₹500.00
-    if (len <= 11) return 'clamp(1.42rem, 1.9vw, 1.82rem)';   // e.g. ₹10,000.00
-    if (len <= 14) return 'clamp(1.22rem, 1.6vw, 1.52rem)';   // e.g. ₹1,00,000.00
-    if (len <= 18) return 'clamp(1.02rem, 1.3vw, 1.28rem)';   // e.g. ₹10,00,00,000.00
-    if (len <= 23) return 'clamp(0.82rem, 1.05vw, 1.05rem)';  // e.g. ₹3,00,00,00,00,000.00
-    return 'clamp(0.7rem, 0.88vw, 0.88rem)';                  // Extreme lengths
-  };
-
-  const [dynamicFontSize, setDynamicFontSize] = React.useState(() => getAdaptiveBaseFontSize(formattedAmount));
-
-  // Dynamic measuring & auto-fitting via ResizeObserver and useLayoutEffect
-  React.useLayoutEffect(() => {
-    const autoFitText = () => {
-      if (!containerRef.current || !textRef.current) return;
-      const containerWidth = containerRef.current.clientWidth;
-      if (containerWidth <= 0) return;
-
-      const baseClamp = getAdaptiveBaseFontSize(formattedAmount);
-      textRef.current.style.fontSize = baseClamp;
-
-      // Check if rendered text overflows container width
-      const currentScrollWidth = textRef.current.scrollWidth;
-      const currentOffsetWidth = textRef.current.offsetWidth;
-      const effectiveTextWidth = Math.max(currentScrollWidth, currentOffsetWidth);
-
-      if (effectiveTextWidth > containerWidth && effectiveTextWidth > 0) {
-        // Calculate exact scale factor needed to guarantee 100% containment
-        const computedStyle = window.getComputedStyle(textRef.current);
-        const currentPx = parseFloat(computedStyle.fontSize) || 16;
-        const targetPx = Math.max(minFontSize * 16, Math.floor(currentPx * ((containerWidth - 2) / effectiveTextWidth)));
-        setDynamicFontSize(`${targetPx}px`);
-      } else {
-        setDynamicFontSize(baseClamp);
-      }
-    };
-
-    autoFitText();
-
-    let resizeObserver;
-    if (typeof window !== 'undefined' && window.ResizeObserver && containerRef.current) {
-      resizeObserver = new ResizeObserver(() => autoFitText());
-      resizeObserver.observe(containerRef.current);
-    }
-    window.addEventListener('resize', autoFitText);
-
-    return () => {
-      if (resizeObserver) resizeObserver.disconnect();
-      window.removeEventListener('resize', autoFitText);
-    };
-  }, [formattedAmount, minFontSize]);
-
-  return (
-    <div 
-      ref={containerRef} 
-      style={{ 
-        width: '100%', 
-        maxWidth: '100%',
-        minWidth: 0, 
-        overflow: 'hidden', 
-        margin: '6px 0',
-        display: 'flex',
-        alignItems: 'center',
-        flex: '1 1 auto',
-        boxSizing: 'border-box'
-      }}
-    >
-      <h2
-        ref={textRef}
-        style={{
-          fontSize: dynamicFontSize,
-          fontWeight: 800,
-          color,
-          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          fontVariantNumeric: 'tabular-nums',
-          fontFeatureSettings: "'tnum' 1, 'cv01' 1, 'cv02' 1",
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          lineHeight: '1.2',
-          margin: 0,
-          width: '100%',
-          maxWidth: '100%',
-          minWidth: 0,
-          display: 'block',
-          letterSpacing: '-0.02em',
-          boxSizing: 'border-box'
-        }}
-        title={formattedAmount}
-      >
-        {formattedAmount}
-      </h2>
-    </div>
-  );
-}
-
-function DonutCenterAmount({ amount, color = '#F4CE64' }) {
-  const formatVal = (val) => {
-    const num = parseFloat(val) || 0;
-    const absVal = Math.abs(num);
-    const formatted = absVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return num < 0 ? `-₹${formatted}` : `₹${formatted}`;
-  };
-
-  const formatted = formatVal(amount);
-
-  // Auto-fit font size based on string length to strictly fit inside the donut hole
-  let fontSize = '1.25rem';
-  if (formatted.length > 22) {
-    fontSize = '0.58rem';
-  } else if (formatted.length > 18) {
-    fontSize = '0.66rem';
-  } else if (formatted.length > 14) {
-    fontSize = '0.78rem';
-  } else if (formatted.length > 11) {
-    fontSize = '0.92rem';
-  } else if (formatted.length > 8) {
-    fontSize = '1.08rem';
-  }
-
-  return (
-    <div 
-      style={{
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        textAlign: 'center',
-        pointerEvents: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '104px',
-        maxWidth: '104px',
-        padding: '0 2px',
-        boxSizing: 'border-box'
-      }}
-      title={formatted}
-    >
-      <span 
-        style={{ 
-          fontSize: '0.75rem', 
-          color: 'var(--text-secondary)', 
-          fontWeight: 500, 
-          letterSpacing: '0.2px',
-          marginBottom: '1px'
-        }}
-      >
-        Total
-      </span>
-      <span 
-        style={{ 
-          fontSize, 
-          fontWeight: 800, 
-          color,
-          lineHeight: 1.15,
-          letterSpacing: '-0.02em',
-          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          fontVariantNumeric: 'tabular-nums',
-          fontFeatureSettings: "'tnum' 1, 'cv01' 1",
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          maxWidth: '100%',
-          display: 'block'
-        }}
-      >
-        {formatted}
-      </span>
-    </div>
-  );
-}
-
-const PERIOD_OPTIONS = [
-  { key: 'this_month', label: 'This Month' },
-  { key: 'last_month', label: 'Last Month' },
-  { key: 'this_year', label: 'This Year' },
-  { key: 'all_time', label: 'All Time' }
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
 ];
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const NEEDS_KEYWORDS = [
+  'food', 'dining', 'grocer', 'housing', 'rent', 'utilit', 'bill',
+  'transport', 'fuel', 'commute', 'health', 'medical', 'educat', 'emi', 'insurance'
+];
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const toYearMonth = (year, monthIdx) => `${year}-${pad2(monthIdx + 1)}`;
+
+const parseTxDate = (dateStr) => {
+  if (!dateStr) return null;
+  const parts = String(dateStr).split(/[-/T]/);
+  if (parts.length < 2) return null;
+  const y = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  const d = parts.length >= 3 ? parseInt(parts[2], 10) : 1;
+  if (!Number.isFinite(y) || !Number.isFinite(m)) return null;
+  return { year: y, month: m - 1, day: Number.isFinite(d) ? d : 1, ym: `${y}-${pad2(m)}` };
+};
 
 const getCleanCategoryName = (category) => {
   if (!category) return 'Others';
   const c = category.toLowerCase();
   if (c.includes('housing') || c.includes('rent')) return 'Housing';
   if (c.includes('food') || c.includes('dining')) return 'Food';
-  if (c.includes('utilit')) return 'Utilities';
+  if (c.includes('utilit') || c.includes('bill')) return 'Utilities';
   if (c.includes('transport')) return 'Transport';
   if (c.includes('other')) return 'Others';
   if (c.includes('entertain')) return 'Entertainment';
@@ -250,377 +95,659 @@ const getCleanCategoryName = (category) => {
   return category;
 };
 
+const classifyBudgetGroup = (categoryName = '') => {
+  const lower = categoryName.toLowerCase();
+  if (lower.includes('invest') || lower.includes('saving')) return 'savings';
+  if (NEEDS_KEYWORDS.some((kw) => lower.includes(kw))) return 'needs';
+  return 'wants';
+};
+
+const getCategoryIcon = (category = '', type) => {
+  if (type === 'income') {
+    if (category.includes('Salary')) return Briefcase;
+    if (category.includes('Freelance')) return Layers;
+    if (category.includes('Business')) return CircleDollarSign;
+    if (category.includes('Gift')) return Gift;
+    return Wallet;
+  }
+  if (category.includes('Housing') || category.includes('Rent')) return Home;
+  if (category.includes('Food') || category.includes('Dining')) return ShoppingCart;
+  if (category.includes('Utilities') || category.includes('Bill')) return Zap;
+  if (category.includes('Transportation') || category.includes('Transport')) return Car;
+  if (category.includes('Entertainment')) return Film;
+  if (category.includes('Healthcare') || category.includes('Health')) return HeartPulse;
+  if (category.includes('Education')) return GraduationCap;
+  return ShoppingCart;
+};
+
+const formatDateDisplay = (dateString) => {
+  if (!dateString) return '';
+  const parts = String(dateString).split('-');
+  if (parts.length === 3) {
+    const mIdx = parseInt(parts[1], 10) - 1;
+    return `${parts[2]} ${SHORT_MONTHS[mIdx] || parts[1]} ${parts[0]}`;
+  }
+  return dateString;
+};
+
+function DashboardDynamicAmount({ amount, color = 'var(--text-primary)', minFontSize = 0.85 }) {
+  const containerRef = useRef(null);
+  const textRef = useRef(null);
+  const formattedAmount = formatCurrency(amount);
+
+  const getBaseSize = (str) => {
+    if (str.length <= 10) return 'clamp(1.45rem, 2vw, 1.9rem)';
+    if (str.length <= 14) return 'clamp(1.25rem, 1.6vw, 1.6rem)';
+    if (str.length <= 18) return 'clamp(1.05rem, 1.3vw, 1.35rem)';
+    return 'clamp(0.9rem, 1.1vw, 1.1rem)';
+  };
+
+  const [fontSize, setFontSize] = useState(() => getBaseSize(formattedAmount));
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      if (!containerRef.current || !textRef.current) return;
+      const maxWidth = containerRef.current.clientWidth;
+      if (maxWidth <= 0) return;
+
+      const base = getBaseSize(formattedAmount);
+      textRef.current.style.fontSize = base;
+      const actualWidth = textRef.current.scrollWidth;
+      if (actualWidth > maxWidth && actualWidth > 0) {
+        const curPx = parseFloat(window.getComputedStyle(textRef.current).fontSize) || 16;
+        const targetPx = Math.max(minFontSize * 16, Math.floor(curPx * ((maxWidth - 2) / actualWidth)));
+        setFontSize(`${targetPx}px`);
+      } else {
+        setFontSize(base);
+      }
+    };
+
+    fit();
+    let ro;
+    if (typeof window !== 'undefined' && window.ResizeObserver && containerRef.current) {
+      ro = new ResizeObserver(fit);
+      ro.observe(containerRef.current);
+    }
+    window.addEventListener('resize', fit);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [formattedAmount, minFontSize]);
+
+  return (
+    <div ref={containerRef} style={{ width: '100%', minWidth: 0, overflow: 'hidden' }}>
+      <h2
+        ref={textRef}
+        className="font-numeric"
+        style={{
+          fontSize,
+          fontWeight: 800,
+          color,
+          margin: 0,
+          lineHeight: 1.2,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis'
+        }}
+        title={formattedAmount}
+      >
+        {formattedAmount}
+      </h2>
+    </div>
+  );
+}
+
+function DashboardChartTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div
+      style={{
+        background: 'var(--chart-tooltip-bg)',
+        border: '1px solid var(--gold-border)',
+        borderRadius: '10px',
+        padding: '9px 12px',
+        boxShadow: 'var(--shadow-dropdown)',
+        minWidth: '155px'
+      }}
+    >
+      {label && (
+        <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--gold-text)', marginBottom: '5px', paddingBottom: '4px', borderBottom: '1px solid var(--border-color)' }}>
+          {label}
+        </div>
+      )}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        {payload.map((entry, idx) => (
+          <div key={`${entry.name}-${idx}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', fontSize: '0.78rem' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: entry.color || entry.payload?.color }} />
+              {entry.name}
+            </span>
+            <strong className="font-numeric" style={{ color: 'var(--text-primary)' }}>
+              {formatCurrency(entry.value || 0)}
+            </strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SpendingPieTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0]?.payload;
+  if (!item) return null;
+  return (
+    <div
+      style={{
+        background: 'var(--chart-tooltip-bg)',
+        border: '1px solid var(--gold-border)',
+        borderRadius: '10px',
+        padding: '9px 12px',
+        boxShadow: 'var(--shadow-dropdown)'
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '3px' }}>
+        <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: item.color }} />
+        <strong style={{ color: 'var(--text-primary)', fontSize: '0.82rem' }}>{item.label}</strong>
+      </div>
+      <div className="font-numeric" style={{ color: 'var(--gold-text)', fontWeight: 700, fontSize: '0.88rem' }}>
+        {formatCurrency(item.amount)}
+      </div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '0.74rem' }}>
+        {item.percent}% of expenses
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
-  const [selectedPeriod, setSelectedPeriod] = useState('this_month');
-  const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
-  const [hoveredCategory, setHoveredCategory] = useState(null);
-  const periodDropdownRef = useRef(null);
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
+
+  const chartPalette = useMemo(
+    () => ({
+      grid: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.14)',
+      axis: isLight ? '#64748B' : '#94A3B8',
+      legend: isLight ? '#334155' : '#CBD5E1',
+      income: isLight ? '#0F766E' : '#22C55E',
+      expense: isLight ? '#B45309' : '#EF4444',
+      gold: isLight ? '#A16207' : '#D4AF37',
+      donutStroke: isLight ? '#FFFFFF' : '#151A23',
+      categories: isLight
+        ? ['#A16207', '#0F766E', '#B45309', '#475569', '#D4AF37', '#0D9488', '#78716C', '#64748B']
+        : ['#D4AF37', '#22C55E', '#F59E0B', '#60A5FA', '#A78BFA', '#F472B6', '#38BDF8', '#94A3B8']
+    }),
+    [isLight]
+  );
 
   const now = new Date();
-  const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const [budgetData, setBudgetData] = useState(() => budgetService.getMonthlyBudget(currentYearMonth));
+  const [selectedYear, setSelectedYear] = useState(() => now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(() => now.getMonth()); // 0-indexed
+  const [transactions, setTransactions] = useState([]);
+  const [spendingScope, setSpendingScope] = useState('selected_month');
 
-  const [financials, setFinancials] = useState({
-    totalBalance: 0,
-    monthlyIncome: 0,
-    monthlyExpenses: 0,
-    periodIncome: 0,
-    periodExpenses: 0,
-    categoryBreakdown: [],
-    transactions: []
-  });
+  const selectedYearMonth = toYearMonth(selectedYear, selectedMonth);
+  const [budgetData, setBudgetData] = useState(() => budgetService.getMonthlyBudget(selectedYearMonth));
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [incomeModalOpen, setIncomeModalOpen] = useState(false);
   const [incomeInput, setIncomeInput] = useState('');
   const [aiBudgetModalOpen, setAiBudgetModalOpen] = useState(false);
   const [aiToastMessage, setAiToastMessage] = useState('');
+  const aiPlannerBtnRef = useRef(null);
+
+  const refreshData = () => {
+    try {
+      setTransactions(transactionService.getTransactions() || []);
+      setBudgetData(budgetService.getMonthlyBudget(selectedYearMonth));
+    } catch (err) {
+      console.error('Error refreshing dashboard data:', err);
+    }
+  };
+
+  useEffect(() => {
+    const initialYm = toYearMonth(now.getFullYear(), now.getMonth());
+    const initialBudget = budgetService.getMonthlyBudget(initialYm);
+    transactionService.ensureInitialized(initialYm, initialBudget?.monthlyIncome || 30000);
+    setTransactions(transactionService.getTransactions() || []);
+    setBudgetData(budgetService.getMonthlyBudget(selectedYearMonth));
+
+    const unsubTx = transactionService.subscribe(() => {
+      setTransactions(transactionService.getTransactions() || []);
+    });
+    const unsubBudget = budgetService.subscribe(() => {
+      setBudgetData(budgetService.getMonthlyBudget(selectedYearMonth));
+    });
+    return () => {
+      unsubTx();
+      unsubBudget();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedYearMonth]);
+
+  // Available years from current range + recorded transactions
+  const availableYears = useMemo(() => {
+    const currentY = new Date().getFullYear();
+    const years = new Set([currentY - 2, currentY - 1, currentY, currentY + 1]);
+    transactions.forEach((tx) => {
+      const p = parseTxDate(tx.date);
+      if (p) years.add(p.year);
+    });
+    return Array.from(years).sort((a, b) => a - b);
+  }, [transactions]);
+
+  const handleStepMonth = (delta) => {
+    const next = new Date(selectedYear, selectedMonth + delta, 1);
+    setSelectedYear(next.getFullYear());
+    setSelectedMonth(next.getMonth());
+  };
+
+  // All derived financial metrics from REAL transactions & budget data
+  const metrics = useMemo(() => {
+    const prevDate = new Date(selectedYear, selectedMonth - 1, 1);
+    const prevYm = toYearMonth(prevDate.getFullYear(), prevDate.getMonth());
+    const prevLabel = `${SHORT_MONTHS[prevDate.getMonth()]} ${prevDate.getFullYear()}`;
+
+    let totalIncomeAllTime = 0;
+    let totalExpensesAllTime = 0;
+    let monthIncome = 0;
+    let monthExpenses = 0;
+    let prevMonthIncome = 0;
+    let prevMonthExpenses = 0;
+
+    // 6-month trend window ending at selectedYearMonth
+    const trendMonths = [];
+    for (let i = 5; i >= 0; i -= 1) {
+      const dt = new Date(selectedYear, selectedMonth - i, 1);
+      trendMonths.push({
+        ym: toYearMonth(dt.getFullYear(), dt.getMonth()),
+        label: `${SHORT_MONTHS[dt.getMonth()]} ${String(dt.getFullYear()).slice(-2)}`,
+        income: 0,
+        expenses: 0
+      });
+    }
+    const trendMap = new Map(trendMonths.map((m) => [m.ym, m]));
+
+    // Spending overview map based on scope
+    const categoryExpenseMap = {};
+    let spendingTotal = 0;
+
+    // Selected month expense map by category (for Budget Summary)
+    const selectedMonthExpenseByCat = {};
+
+    // Chronological transactions for cumulative balance sparkline
+    const sortedAsc = [...transactions]
+      .filter((tx) => tx && tx.date)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    const balanceByDate = new Map();
+    let runningBalance = 0;
+
+    sortedAsc.forEach((tx) => {
+      const amount = parseFloat(tx.amount) || 0;
+      const isIncome = tx.type === 'income';
+      const parsed = parseTxDate(tx.date);
+
+      runningBalance += isIncome ? amount : -amount;
+      if (parsed && parsed.ym <= selectedYearMonth) {
+        balanceByDate.set(tx.date, runningBalance);
+      }
+
+      if (isIncome) totalIncomeAllTime += amount;
+      else totalExpensesAllTime += amount;
+
+      if (parsed) {
+        if (parsed.ym === selectedYearMonth) {
+          if (isIncome) monthIncome += amount;
+          else {
+            monthExpenses += amount;
+            const cat = tx.category || 'Other Expense';
+            selectedMonthExpenseByCat[cat] = (selectedMonthExpenseByCat[cat] || 0) + amount;
+          }
+        }
+        if (parsed.ym === prevYm) {
+          if (isIncome) prevMonthIncome += amount;
+          else prevMonthExpenses += amount;
+        }
+        const bucket = trendMap.get(parsed.ym);
+        if (bucket) {
+          if (isIncome) bucket.income += amount;
+          else bucket.expenses += amount;
+        }
+
+        // Spending Overview scope filter
+        const matchesSpendingScope =
+          spendingScope === 'selected_month'
+            ? parsed.ym === selectedYearMonth
+            : spendingScope === 'last_month'
+            ? parsed.ym === prevYm
+            : spendingScope === 'this_year'
+            ? parsed.year === selectedYear
+            : true;
+
+        if (!isIncome && matchesSpendingScope) {
+          const cat = tx.category || 'Other Expense';
+          categoryExpenseMap[cat] = (categoryExpenseMap[cat] || 0) + amount;
+          spendingTotal += amount;
+        }
+      }
+    });
+
+    const totalBalance = totalIncomeAllTime - totalExpensesAllTime;
+
+    const balanceTrendPoints = Array.from(balanceByDate.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-12)
+      .map(([date, balance]) => ({
+        date,
+        label: formatDateDisplay(date),
+        balance
+      }));
+
+    // Only show percentage change when prior month actually has recorded data > 0
+    const incomeChangePct =
+      prevMonthIncome > 0 ? ((monthIncome - prevMonthIncome) / prevMonthIncome) * 100 : null;
+    const expenseChangePct =
+      prevMonthExpenses > 0 ? ((monthExpenses - prevMonthExpenses) / prevMonthExpenses) * 100 : null;
+
+    const hasTrendData = trendMonths.some((m) => m.income > 0 || m.expenses > 0);
+
+    const categoryBreakdown = Object.entries(categoryExpenseMap)
+      .map(([category, amount]) => ({
+        category,
+        label: getCleanCategoryName(category),
+        amount,
+        percent: spendingTotal > 0 ? Math.round((amount / spendingTotal) * 100) : 0
+      }))
+      .sort((a, b) => b.amount - a.amount)
+      .map((item, idx) => ({
+        ...item,
+        color: chartPalette.categories[idx % chartPalette.categories.length]
+      }));
+
+    // 5 most recent transactions
+    const recentTransactions = [...transactions]
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .slice(0, 5);
+
+    // Budget Summary (Needs / Wants / Savings) from actual budgetData & expenses
+    const categories = budgetData?.categories || [];
+    const totalBudgetLimit = categories.reduce((s, c) => s + (parseFloat(c.budget) || 0), 0);
+
+    let needsAllocated = 0;
+    let wantsAllocated = 0;
+    let savingsAllocated = 0;
+
+    categories.forEach((c) => {
+      const amt = parseFloat(c.budget) || 0;
+      const group = classifyBudgetGroup(c.name);
+      if (group === 'needs') needsAllocated += amt;
+      else if (group === 'savings') savingsAllocated += amt;
+      else wantsAllocated += amt;
+    });
+
+    const budgetBaseIncome = monthIncome > 0 ? monthIncome : (parseFloat(budgetData?.monthlyIncome) || 0);
+    if (savingsAllocated === 0 && budgetBaseIncome > needsAllocated + wantsAllocated) {
+      savingsAllocated = budgetBaseIncome - needsAllocated - wantsAllocated;
+    }
+
+    let needsUsed = 0;
+    let wantsUsed = 0;
+    let investUsed = 0;
+
+    Object.entries(selectedMonthExpenseByCat).forEach(([catName, amt]) => {
+      const group = classifyBudgetGroup(catName);
+      if (group === 'needs') needsUsed += amt;
+      else if (group === 'savings') investUsed += amt;
+      else wantsUsed += amt;
+    });
+
+    const netMonthSavings = Math.max(0, monthIncome - monthExpenses) + investUsed;
+
+    return {
+      totalBalance,
+      balanceTrendPoints,
+      monthIncome,
+      monthExpenses,
+      prevMonthIncome,
+      prevMonthExpenses,
+      prevLabel,
+      incomeChangePct,
+      expenseChangePct,
+      trendMonths,
+      hasTrendData,
+      spendingTotal,
+      categoryBreakdown,
+      recentTransactions,
+      totalBudgetLimit,
+      analyzedIncome: monthIncome > 0 ? monthIncome : (parseFloat(budgetData?.monthlyIncome) || 0),
+      budgetSummary: [
+        {
+          id: 'needs',
+          label: 'Needs',
+          allocated: needsAllocated,
+          used: needsUsed,
+          color: chartPalette.income,
+          bg: 'var(--income-soft)'
+        },
+        {
+          id: 'wants',
+          label: 'Wants',
+          allocated: wantsAllocated,
+          used: wantsUsed,
+          color: chartPalette.expense,
+          bg: 'var(--expense-soft)'
+        },
+        {
+          id: 'savings',
+          label: 'Savings',
+          allocated: savingsAllocated,
+          used: netMonthSavings,
+          isSavings: true,
+          color: chartPalette.gold,
+          bg: 'var(--savings-soft)'
+        }
+      ]
+    };
+  }, [transactions, selectedYear, selectedMonth, selectedYearMonth, spendingScope, budgetData, chartPalette]);
 
   const handleAiPlanSuccess = () => {
-    setBudgetData(budgetService.getMonthlyBudget(currentYearMonth));
-    loadFinancialData(selectedPeriod);
-    setAiToastMessage(`AI Recommended Budget successfully applied for ${new Date().toLocaleString('default', { month: 'long' })}!`);
+    refreshData();
+    setAiToastMessage(`Recommended budget applied for ${MONTH_NAMES[selectedMonth]} ${selectedYear}.`);
     setTimeout(() => setAiToastMessage(''), 4000);
   };
 
   const handleOpenIncomeModal = () => {
-    const currentVal = financials.monthlyIncome > 0 ? financials.monthlyIncome : (budgetData?.monthlyIncome || 30000);
-    setIncomeInput(currentVal.toString());
+    setIncomeInput(String(metrics.analyzedIncome || 0));
     setIncomeModalOpen(true);
   };
 
   const handleSaveIncome = (e) => {
     e.preventDefault();
     const val = parseFloat(incomeInput);
-    if (!isNaN(val) && val >= 0) {
-      budgetService.updateMonthlyIncome(currentYearMonth, val);
-      transactionService.syncMonthlyIncomeTransaction(currentYearMonth, val);
-      setBudgetData(budgetService.getMonthlyBudget(currentYearMonth));
-      loadFinancialData(selectedPeriod);
+    if (!Number.isNaN(val) && val >= 0) {
+      budgetService.updateMonthlyIncome(selectedYearMonth, val);
+      transactionService.syncMonthlyIncomeTransaction(selectedYearMonth, val);
+      refreshData();
       setIncomeModalOpen(false);
     }
   };
 
-  const loadFinancialData = (period = selectedPeriod) => {
-    try {
-      const data = transactionService.getFinancialSummary(undefined, period);
-      if (data) {
-        setFinancials(data);
-      }
-    } catch (err) {
-      console.error('Error loading financial data:', err);
-    }
-  };
-
-  useEffect(() => {
-    transactionService.ensureInitialized(currentYearMonth, budgetData?.monthlyIncome || 30000);
-    loadFinancialData(selectedPeriod);
-    const updateBudget = () => {
-      setBudgetData(budgetService.getMonthlyBudget(currentYearMonth));
-    };
-    updateBudget();
-
-    const unsubscribeTx = transactionService.subscribe(() => {
-      loadFinancialData(selectedPeriod);
-    });
-    const unsubscribeBudget = budgetService.subscribe(() => {
-      updateBudget();
-      loadFinancialData(selectedPeriod);
-    });
-
-    return () => {
-      unsubscribeTx();
-      unsubscribeBudget();
-    };
-  }, [selectedPeriod, currentYearMonth]);
-
-  // Handle outside click for period dropdown
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (periodDropdownRef.current && !periodDropdownRef.current.contains(e.target)) {
-        setIsPeriodDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const handleTransactionAdded = (tx) => {
     transactionService.addTransaction(tx);
-    loadFinancialData(selectedPeriod);
+    refreshData();
   };
 
   const handleDeleteTransaction = (id) => {
     if (window.confirm('Are you sure you want to delete this transaction?')) {
       transactionService.deleteTransaction(id);
-      loadFinancialData(selectedPeriod);
+      refreshData();
     }
   };
 
-  const formatCurrency = (amount) => {
-    const val = parseFloat(amount) || 0;
-    const absVal = Math.abs(val);
-    const formatted = absVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return val < 0 ? `-₹${formatted}` : `₹${formatted}`;
-  };
+  const budgetUtilizationPct =
+    metrics.totalBudgetLimit > 0
+      ? Math.round((metrics.monthExpenses / metrics.totalBudgetLimit) * 100)
+      : null;
 
-  const formatDateDisplay = (dateString) => {
-    if (!dateString) return '';
-    const parts = dateString.split('-');
-    if (parts.length === 3) {
-      return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    }
-    return dateString;
-  };
-
-  const getCategoryIcon = (category = '', type) => {
-    if (type === 'income') {
-      if (category.includes('Salary')) return Briefcase;
-      if (category.includes('Freelance')) return Layers;
-      if (category.includes('Business')) return CircleDollarSign;
-      if (category.includes('Gift')) return Gift;
-      return Wallet;
-    }
-
-    // Expense icons
-    if (category.includes('Housing') || category.includes('Rent')) return Home;
-    if (category.includes('Food') || category.includes('Dining')) return ShoppingCart;
-    if (category.includes('Utilities')) return Zap;
-    if (category.includes('Transportation')) return Car;
-    if (category.includes('Entertainment')) return Film;
-    if (category.includes('Healthcare')) return HeartPulse;
-    if (category.includes('Education')) return GraduationCap;
-    return ShoppingCart;
-  };
-
-  const currentPeriodLabel = PERIOD_OPTIONS.find(p => p.key === selectedPeriod)?.label || 'This Month';
-
-  // SVG Donut chart calculation
-  const totalSpendingAmount = (financials && financials.periodExpenses > 0) ? financials.periodExpenses : ((financials && financials.monthlyExpenses) || 0);
-  const categoriesList = (financials && financials.categoryBreakdown) || [];
-
-  const renderDonutChart = () => {
-    if (!categoriesList || categoriesList.length === 0 || totalSpendingAmount <= 0) {
-      return (
-        <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%' }}>
-          <circle
-            cx="50"
-            cy="50"
-            r="37"
-            fill="transparent"
-            stroke="var(--border-color)"
-            strokeWidth="13"
-          />
-        </svg>
-      );
-    }
-
-    const radius = 37;
-    const circumference = 2 * Math.PI * radius; // ~232.48
-    let cumulativePercent = 0;
-
-    return (
-      <svg 
-        viewBox="0 0 100 100" 
-        style={{ 
-          width: '100%', 
-          height: '100%', 
-          transform: 'rotate(-90deg)',
-          filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35))'
-        }}
-      >
-        <circle
-          cx="50"
-          cy="50"
-          r={radius}
-          fill="transparent"
-          stroke="var(--border-color)"
-          strokeWidth="13"
-        />
-        {categoriesList.map((item, index) => {
-          const percent = (item.amount / totalSpendingAmount) * 100;
-          const strokeLength = (percent / 100) * circumference;
-          const strokeDasharray = `${strokeLength} ${circumference - strokeLength}`;
-          const strokeDashoffset = -(cumulativePercent / 100) * circumference;
-          cumulativePercent += percent;
-
-          const isHovered = hoveredCategory === item.category;
-
-          return (
-            <circle
-              key={index}
-              cx="50"
-              cy="50"
-              r={radius}
-              fill="transparent"
-              stroke={item.color}
-              strokeWidth={isHovered ? 15.5 : 13}
-              strokeDasharray={strokeDasharray}
-              strokeDashoffset={strokeDashoffset}
-              strokeLinecap="butt"
-              style={{
-                transition: 'stroke-width 0.25s ease, opacity 0.25s ease',
-                opacity: hoveredCategory && !isHovered ? 0.45 : 1,
-                cursor: 'pointer'
-              }}
-              onMouseEnter={() => setHoveredCategory(item.category)}
-              onMouseLeave={() => setHoveredCategory(null)}
-            />
-          );
-        })}
-      </svg>
-    );
-  };
+  const selectedMonthLabel = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
 
   return (
     <div className="container page-container animate-fade-in">
-      {/* Top Header */}
-      <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
+      {/* Top Header with Month & Year Selector */}
+      <div
+        className="flex justify-between items-center"
+        style={{ flexWrap: 'wrap', gap: '16px', marginBottom: '22px' }}
+      >
         <div style={{ minWidth: 0 }}>
-          <h2 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)', margin: 0, marginBottom: '4px' }}>Dashboard</h2>
-          <p style={{ margin: 0, fontSize: '0.95rem' }}>Welcome back! Here's your real-time financial overview.</p>
-        </div>
-        <div className="dashboard-header-actions">
-          <button
-            onClick={() => setAiBudgetModalOpen(true)}
-            style={{
-              padding: '9px 16px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(223, 167, 82, 0.2), rgba(212, 157, 79, 0.08))',
-              border: '1px solid rgba(223, 167, 82, 0.4)',
-              color: 'var(--primary-gold)',
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              boxShadow: '0 4px 16px rgba(223, 167, 82, 0.15)',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(223, 167, 82, 0.3)';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(223, 167, 82, 0.2), rgba(212, 157, 79, 0.08))';
-              e.currentTarget.style.transform = 'translateY(0)';
-            }}
-          >
-            <AiAdvisorLogo size="xs" glow={false} state="idle" />
-            <span>AI Budget Planner</span>
-          </button>
-
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="btn btn-secondary"
-            style={{ color: 'var(--primary)', borderColor: 'var(--primary)', background: 'rgba(212, 157, 79, 0.1)', flexShrink: 0 }}
-          >
-            <Plus size={18} /> Add Transaction
-          </button>
-        </div>
-      </div>
-
-      {/* Monthly Income Advisor Banner */}
-      <div className="advisor-banner animate-fade-in">
-        <div style={{ minWidth: 0, flex: '1 1 280px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h4 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Monthly Income Advisor
-            </h4>
-            <span className="advisor-status-pill">
-              Real-Time Analysis Active
-            </span>
-          </div>
-          <p style={{ margin: '5px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            Analyzed Income: <strong style={{ color: 'var(--savings)' }}>₹{(financials.monthlyIncome || 30000).toLocaleString('en-IN')}</strong> • Plan your optimal 50/30/20 category allocations with 1-click.
+          <h2 style={{ fontSize: 'clamp(1.5rem, 2.4vw, 1.95rem)', margin: 0, marginBottom: '4px', color: 'var(--text-primary)' }}>
+            Dashboard
+          </h2>
+          <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
+            Financial overview for {selectedMonthLabel}
           </p>
         </div>
 
-        <div className="ai-banner-actions">
-          <Link to="/chatbot" className="advisor-btn-secondary">
-            <Sparkles size={14} color="var(--gold-text)" />
-            <span>Ask AI Advisor</span>
-          </Link>
+        <div className="dashboard-header-actions">
+          {/* Month / Year Selector */}
+          <div className="dashboard-period-controls">
+            <button
+              type="button"
+              onClick={() => handleStepMonth(-1)}
+              className="btn btn-secondary"
+              style={{ padding: '8px 10px', height: '38px' }}
+              aria-label="Previous month"
+            >
+              <ChevronLeft size={16} />
+            </button>
+
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <Calendar size={15} color="var(--gold-text)" />
+              <select
+                aria-label="Select month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                className="dashboard-select-compact"
+              >
+                {MONTH_NAMES.map((name, idx) => (
+                  <option key={name} value={idx}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Select year"
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                className="dashboard-select-compact"
+              >
+                {availableYears.map((yr) => (
+                  <option key={yr} value={yr}>
+                    {yr}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleStepMonth(1)}
+              className="btn btn-secondary"
+              style={{ padding: '8px 10px', height: '38px' }}
+              aria-label="Next month"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
           <button
+            ref={aiPlannerBtnRef}
             type="button"
             onClick={() => setAiBudgetModalOpen(true)}
-            className="advisor-btn-primary"
+            className="btn btn-secondary"
+            style={{
+              height: '38px',
+              padding: '0 15px',
+              borderColor: 'var(--gold-border)',
+              color: 'var(--gold-text)'
+            }}
           >
-            <Zap size={14} fill="currentColor" />
-            <span>Analyse &amp; Plan Budget</span>
+            <Sparkles size={15} /> AI Budget Planner
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="btn btn-primary"
+            style={{ height: '38px', padding: '0 18px' }}
+          >
+            <Plus size={17} /> Add Transaction
           </button>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid summary-cards-grid" style={{ marginBottom: '32px', minWidth: 0, maxWidth: '100%', width: '100%' }}>
-        
-        {/* Total Balance Card */}
-        <div 
-          className="glass glass-card relative overflow-hidden" 
-          style={{ 
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            minHeight: '175px',
-            padding: '22px 24px',
-            minWidth: 0,
-            maxWidth: '100%',
-            width: '100%',
-            boxSizing: 'border-box',
-            overflow: 'hidden'
-          }}
+      {/* Financial Summary Cards (moved directly below heading) */}
+      <div className="dashboard-kpi-grid">
+        {/* Total Balance + Real Trend Sparkline */}
+        <div
+          className="glass glass-card"
+          style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '190px', padding: '20px 22px' }}
         >
-          {/* Top Row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
-            <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <h3 style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0 }}>
               Total Balance
             </h3>
-            <div style={{ background: 'var(--savings-soft)', border: '1px solid var(--savings-border)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ background: 'var(--savings-soft)', border: '1px solid var(--savings-border)', width: '34px', height: '34px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Wallet size={16} color="var(--savings)" />
             </div>
           </div>
 
-          {/* Amount Row */}
-          <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
-            <DashboardDynamicAmount 
-              amount={financials.totalBalance} 
-              color={financials.totalBalance < 0 ? 'var(--error)' : 'var(--text-primary)'} 
+          <div style={{ margin: '10px 0 8px' }}>
+            <DashboardDynamicAmount
+              amount={metrics.totalBalance}
+              color={metrics.totalBalance < 0 ? 'var(--error)' : 'var(--text-primary)'}
             />
           </div>
 
-          {/* Bottom Row & Bar */}
-          <div style={{ width: '100%', minWidth: 0 }}>
-            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--progress-track)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
-              <div style={{ width: '100%', height: '100%', backgroundColor: 'var(--gold)', borderRadius: '2px' }} />
-            </div>
-            <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              Net worth based on recorded transactions
-            </p>
+          <div style={{ width: '100%', height: '54px' }}>
+            {metrics.balanceTrendPoints.length >= 2 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={metrics.balanceTrendPoints} margin={{ top: 4, right: 2, left: 2, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="dashBalFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={chartPalette.gold} stopOpacity={0.28} />
+                      <stop offset="95%" stopColor={chartPalette.gold} stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <Tooltip content={<DashboardChartTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="balance"
+                    name="Balance"
+                    stroke={chartPalette.gold}
+                    strokeWidth={2}
+                    fill="url(#dashBalFill)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)', paddingTop: '14px' }}>
+                Add transactions on more dates to view balance trend.
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Monthly Income Card */}
-        <div 
-          className="glass glass-card relative overflow-hidden" 
-          style={{ 
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            minHeight: '175px',
-            padding: '22px 24px',
-            minWidth: 0,
-            maxWidth: '100%',
-            width: '100%',
-            boxSizing: 'border-box',
-            overflow: 'hidden'
-          }}
+        {/* Monthly Income + Previous Month Comparison */}
+        <div
+          className="glass glass-card"
+          style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '190px', padding: '20px 22px' }}
         >
-          {/* Top Row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, marginRight: '8px', flexWrap: 'wrap' }}>
-              <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
+              <h3 style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0 }}>
                 Monthly Income
               </h3>
               <button
@@ -628,303 +755,461 @@ export default function Dashboard() {
                 onClick={handleOpenIncomeModal}
                 title="Edit Monthly Income"
                 style={{
-                  background: 'rgba(212, 157, 79, 0.12)',
-                  border: '1px solid rgba(212, 157, 79, 0.35)',
+                  background: 'var(--gold-soft)',
+                  border: '1px solid var(--gold-border)',
                   borderRadius: '6px',
-                  color: 'var(--primary-gold)',
-                  padding: '2px 8px',
-                  fontSize: '0.72rem',
+                  color: 'var(--gold-text)',
+                  padding: '2px 7px',
+                  fontSize: '0.7rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '4px',
-                  flexShrink: 0,
-                  transition: 'all 0.2s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary-gold)';
-                  e.currentTarget.style.background = 'rgba(212, 157, 79, 0.25)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(212, 157, 79, 0.35)';
-                  e.currentTarget.style.background = 'rgba(212, 157, 79, 0.12)';
+                  gap: '3px'
                 }}
               >
-                <Pencil size={11} />
-                <span>Edit</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAiBudgetModalOpen(true)}
-                title="AI Plan Budget based on this income"
-                style={{
-                  background: 'rgba(223, 167, 82, 0.18)',
-                  border: '1px solid var(--primary-gold)',
-                  borderRadius: '6px',
-                  color: 'var(--primary-gold)',
-                  padding: '2px 8px',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  flexShrink: 0
-                }}
-              >
-                <Sparkles size={11} />
-                <span>AI Plan</span>
+                <Pencil size={10} /> Edit
               </button>
             </div>
-            <div style={{ background: 'var(--income-soft)', border: '1px solid var(--income-border)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ background: 'var(--income-soft)', border: '1px solid var(--income-border)', width: '34px', height: '34px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <ArrowDownLeft size={16} color="var(--income)" />
             </div>
           </div>
 
-          {/* Amount Row */}
-          <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
-            <DashboardDynamicAmount 
-              amount={financials.monthlyIncome} 
-              color="var(--income)" 
-            />
+          <div style={{ margin: '10px 0 8px' }}>
+            <DashboardDynamicAmount amount={metrics.monthIncome} color="var(--income)" />
           </div>
 
-          {/* Income Progress Bar & Status */}
-          <div style={{ width: '100%', minWidth: 0 }}>
-            <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--progress-track)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
-              <div style={{
-                width: financials.monthlyIncome > 0 ? '100%' : '0%',
-                height: '100%',
-                backgroundColor: 'var(--income)',
-                borderRadius: '2px',
-                transition: 'width 0.4s ease'
-              }} />
+          <div>
+            <div style={{ width: '100%', height: '5px', backgroundColor: 'var(--progress-track)', borderRadius: '999px', overflow: 'hidden', marginBottom: '8px' }}>
+              <div style={{ width: metrics.monthIncome > 0 ? '100%' : '0%', height: '100%', backgroundColor: 'var(--income)', borderRadius: '999px' }} />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', minWidth: 0, width: '100%' }}>
-              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {financials.monthlyIncome > 0 ? 'Recorded income this month' : 'No income recorded this month'}
-              </span>
-              <Link 
-                to="/budgets" 
-                style={{ 
-                  color: 'var(--primary-gold)', 
-                  textDecoration: 'none', 
-                  fontSize: '0.78rem', 
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '3px',
-                  flexShrink: 0,
-                  marginLeft: '8px'
-                }}
-              >
-                <span>Planner</span>
-                <span style={{ fontSize: '0.85rem' }}>→</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.78rem' }}>
+              {metrics.incomeChangePct !== null ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600, color: metrics.incomeChangePct >= 0 ? 'var(--income)' : 'var(--expense)' }}>
+                  {metrics.incomeChangePct >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+                  {metrics.incomeChangePct >= 0 ? '+' : ''}
+                  {metrics.incomeChangePct.toFixed(1)}% vs {metrics.prevLabel}
+                </span>
+              ) : (
+                <span style={{ color: 'var(--text-muted)' }}>No prior month income to compare</span>
+              )}
+              <Link to="/budgets" style={{ color: 'var(--gold-text)', textDecoration: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                Planner →
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Monthly Expenses Card */}
-        <div 
-          className="glass glass-card relative overflow-hidden" 
-          style={{ 
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            minHeight: '175px',
-            padding: '22px 24px',
-            minWidth: 0,
-            maxWidth: '100%',
-            width: '100%',
-            boxSizing: 'border-box',
-            overflow: 'hidden'
-          }}
+        {/* Monthly Expenses + Prior Month Comparison + Actual Budget Limit Progress */}
+        <div
+          className="glass glass-card"
+          style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '190px', padding: '20px 22px' }}
         >
-          {/* Top Row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 0 }}>
-            <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <h3 style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', fontWeight: 600, margin: 0 }}>
               Monthly Expenses
             </h3>
-            <div style={{ background: 'var(--expense-soft)', border: '1px solid var(--expense-border)', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ background: 'var(--expense-soft)', border: '1px solid var(--expense-border)', width: '34px', height: '34px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <ArrowUpRight size={16} color="var(--expense)" />
             </div>
           </div>
 
-          {/* Amount Row */}
-          <div style={{ margin: '8px 0 6px 0', minWidth: 0, width: '100%', overflow: 'hidden' }}>
-            <DashboardDynamicAmount 
-              amount={financials.monthlyExpenses} 
-              color={financials.monthlyExpenses > 0 ? 'var(--expense)' : 'var(--text-primary)'} 
+          <div style={{ margin: '10px 0 8px' }}>
+            <DashboardDynamicAmount
+              amount={metrics.monthExpenses}
+              color={metrics.monthExpenses > 0 ? 'var(--expense)' : 'var(--text-primary)'}
             />
           </div>
 
-          {/* Expense Utilization Bar & Status */}
-          <div style={{ width: '100%', minWidth: 0 }}>
-            {(() => {
-              const baseInc = financials.monthlyIncome > 0 ? financials.monthlyIncome : (budgetData?.monthlyIncome || 0);
-              const expRatio = baseInc > 0 ? Math.min(100, Math.round((financials.monthlyExpenses / baseInc) * 100)) : (financials.monthlyExpenses > 0 ? 100 : 0);
-              let barBg = 'var(--income)';
-              if (expRatio > 90) barBg = 'var(--error)';
-              else if (expRatio > 70) barBg = 'var(--expense)';
+          <div>
+            <div style={{ width: '100%', height: '5px', backgroundColor: 'var(--progress-track)', borderRadius: '999px', overflow: 'hidden', marginBottom: '8px' }}>
+              <div
+                style={{
+                  width: `${budgetUtilizationPct !== null ? Math.min(100, budgetUtilizationPct) : 0}%`,
+                  height: '100%',
+                  backgroundColor:
+                    budgetUtilizationPct !== null && budgetUtilizationPct > 100
+                      ? 'var(--error)'
+                      : 'var(--expense)',
+                  borderRadius: '999px',
+                  transition: 'width 0.35s ease'
+                }}
+              />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.78rem', flexWrap: 'wrap' }}>
+              <span style={{ color: 'var(--text-secondary)' }}>
+                {budgetUtilizationPct !== null
+                  ? `${budgetUtilizationPct}% of ${formatCurrency(metrics.totalBudgetLimit, 0)} budget`
+                  : 'No budget limit set'}
+              </span>
+              {metrics.expenseChangePct !== null ? (
+                <span style={{ fontWeight: 600, color: metrics.expenseChangePct <= 0 ? 'var(--income)' : 'var(--expense)' }}>
+                  {metrics.expenseChangePct >= 0 ? '+' : ''}
+                  {metrics.expenseChangePct.toFixed(1)}% vs {SHORT_MONTHS[new Date(selectedYear, selectedMonth - 1, 1).getMonth()]}
+                </span>
+              ) : (
+                <span style={{ color: 'var(--text-muted)' }}>No prior data</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
 
-              return (
-                <>
-                  <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--progress-track)', borderRadius: '2px', overflow: 'hidden', marginBottom: '8px' }}>
-                    <div style={{
-                      width: `${Math.max(4, expRatio)}%`,
-                      height: '100%',
-                      backgroundColor: barBg,
-                      borderRadius: '2px',
-                      transition: 'width 0.4s ease'
-                    }} />
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {expRatio > 0 ? `${expRatio}% of income spent` : 'Current month recorded expenses'}
-                    </span>
-                    {baseInc > 0 && expRatio > 0 && (
-                      <span style={{ fontWeight: 600, color: expRatio > 90 ? 'var(--error)' : 'var(--text-secondary)', flexShrink: 0, marginLeft: '8px' }}>
-                        ₹{Math.max(0, baseInc - financials.monthlyExpenses).toLocaleString('en-IN')} left
-                      </span>
-                    )}
-                  </div>
-                </>
-              );
-            })()}
+      {/* Charts Row: 6-Month Trend Line Chart + Spending Overview Donut */}
+      <div className="dashboard-two-col-grid">
+        {/* Monthly Trend Line Chart (Previous 6 Months) */}
+        <div className="glass glass-card" style={{ display: 'flex', flexDirection: 'column', minHeight: '360px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '16px' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Monthly Trend
+              </h3>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Income vs Expenses (previous 6 months ending {SHORT_MONTHS[selectedMonth]} {selectedYear})
+              </span>
+            </div>
+            <TrendingUp size={18} color="var(--gold-text)" />
+          </div>
+
+          <div style={{ width: '100%', height: '265px', flex: 1 }}>
+            {metrics.hasTrendData ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={metrics.trendMonths} margin={{ top: 10, right: 12, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartPalette.grid} />
+                  <XAxis dataKey="label" stroke={chartPalette.axis} fontSize={11} tickLine={false} />
+                  <YAxis
+                    stroke={chartPalette.axis}
+                    fontSize={11}
+                    tickLine={false}
+                    tickFormatter={(v) => `₹${formatCompactNumber(v)}`}
+                  />
+                  <Tooltip content={<DashboardChartTooltip />} />
+                  <Legend wrapperStyle={{ fontSize: '12px', color: chartPalette.legend }} />
+                  <Line
+                    type="monotone"
+                    dataKey="income"
+                    name="Income"
+                    stroke={chartPalette.income}
+                    strokeWidth={2.5}
+                    dot={{ r: 3.5 }}
+                    activeDot={{ r: 6 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="expenses"
+                    name="Expenses"
+                    stroke={chartPalette.expense}
+                    strokeWidth={2.5}
+                    dot={{ r: 3.5 }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.88rem', border: '1px dashed var(--border-color)', borderRadius: '12px' }}>
+                No income or expense history in the last 6 months.
+              </div>
+            )}
           </div>
         </div>
 
-      </div>
-
-      {/* Main Content Grid: Recent Transactions & Spending Overview */}
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '32px' }}>
-        {/* Recent Transactions Section */}
-        <div className="glass glass-card flex flex-col" style={{ minHeight: '420px' }}>
-          <div className="flex justify-between items-center mb-6">
-            <h3 style={{ margin: 0 }}>Recent Transactions</h3>
-            {financials.transactions && financials.transactions.length > 0 && (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                {financials.transactions.length} total
+        {/* Spending Overview Donut Chart */}
+        <div className="glass glass-card" style={{ display: 'flex', flexDirection: 'column', minHeight: '360px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Spending Overview
+              </h3>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Category breakdown &amp; shares
               </span>
-            )}
+            </div>
+
+            <select
+              aria-label="Spending overview period"
+              value={spendingScope}
+              onChange={(e) => setSpendingScope(e.target.value)}
+              className="dashboard-select-compact"
+            >
+              <option value="selected_month">{SHORT_MONTHS[selectedMonth]} {selectedYear}</option>
+              <option value="last_month">Previous Month</option>
+              <option value="this_year">Year {selectedYear}</option>
+              <option value="all_time">All Time</option>
+            </select>
           </div>
 
-          {!financials.transactions || financials.transactions.length === 0 ? (
+          {metrics.categoryBreakdown.length === 0 || metrics.spendingTotal <= 0 ? (
             <div style={{
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '40px 20px',
+              padding: '32px 16px',
               textAlign: 'center',
               border: '1px dashed var(--border-color)',
               borderRadius: '12px'
             }}>
-              <Receipt size={48} style={{ color: 'var(--text-secondary)', opacity: 0.3, marginBottom: '16px' }} />
-              <p style={{ margin: 0, fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                No transactions yet. Add your first transaction.
+              <PieChartIcon size={40} color="var(--gold-text)" style={{ opacity: 0.45, marginBottom: '10px' }} />
+              <p style={{ margin: '0 0 12px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                No expenses recorded for this period.
               </p>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="btn btn-primary"
-                style={{ padding: '8px 20px', fontSize: '0.9rem' }}
+                className="btn btn-secondary"
+                style={{ padding: '7px 14px', fontSize: '0.83rem' }}
               >
-                <Plus size={16} /> Add Transaction
+                <Plus size={14} /> Add Expense
               </button>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto', maxHeight: '420px', paddingRight: '4px' }}>
-              {financials.transactions.map((t) => {
-                const Icon = getCategoryIcon(t.category, t.type);
-                const isIncome = t.type === 'income';
+            <div className="dashboard-spending-body">
+              <div className="dashboard-spending-donut-wrap" style={{ position: 'relative', width: '185px', height: '185px', flexShrink: 0 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={metrics.categoryBreakdown}
+                      dataKey="amount"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={56}
+                      outerRadius={82}
+                      paddingAngle={2}
+                      stroke={chartPalette.donutStroke}
+                      strokeWidth={2}
+                    >
+                      {metrics.categoryBreakdown.map((item) => (
+                        <Cell key={item.category} fill={item.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<SpendingPieTooltip />} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    pointerEvents: 'none',
+                    padding: '0 30px',
+                    textAlign: 'center'
+                  }}
+                >
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Total</span>
+                  <span className="font-numeric" style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    ₹{formatCompactNumber(metrics.spendingTotal)}
+                  </span>
+                </div>
+              </div>
 
-                return (
-                  <div 
-                    key={t.id} 
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '230px', overflowY: 'auto' }}>
+                {metrics.categoryBreakdown.map((item) => (
+                  <div
+                    key={item.category}
                     style={{
-                      display: 'flex',
+                      display: 'grid',
+                      gridTemplateColumns: 'minmax(0, 1fr) auto auto',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '14px',
-                      padding: '12px 16px',
-                      background: 'var(--bg-muted)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '12px',
-                      transition: 'all 0.2s ease',
-                      minWidth: 0,
-                      width: '100%',
-                      boxSizing: 'border-box'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.035)';
-                      e.currentTarget.style.borderColor = 'rgba(212, 157, 79, 0.25)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.02)';
-                      e.currentTarget.style.borderColor = 'var(--border-color)';
+                      gap: '10px',
+                      fontSize: '0.86rem'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div style={{
-                        width: '38px',
-                        height: '38px',
-                        background: isIncome ? 'var(--income-soft)' : 'var(--expense-soft)',
-                        border: isIncome ? '1px solid var(--income-border)' : '1px solid var(--expense-border)',
-                        borderRadius: '10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
-                      }}>
-                        <Icon size={18} color={isIncome ? 'var(--income)' : 'var(--expense)'} />
-                      </div>
-                      <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'inherit' }}>
-                          {t.description || t.category}
-                        </h4>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {formatDateDisplay(t.date)} • {t.category}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                      <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: item.color, flexShrink: 0 }} />
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {item.label}
+                      </span>
+                    </div>
+                    <span className="font-numeric" style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+                      {item.percent}%
+                    </span>
+                    <span className="font-numeric" style={{ color: 'var(--text-primary)', fontWeight: 700, textAlign: 'right' }}>
+                      {formatCurrency(item.amount, 0)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Row: Budget Summary + Recent Transactions (5 Latest) */}
+      <div className="dashboard-two-col-grid">
+        {/* Budget Summary (Needs / Wants / Savings) */}
+        <div className="glass glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Budget Summary
+              </h3>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Needs, Wants &amp; Savings for {SHORT_MONTHS[selectedMonth]} {selectedYear}
+              </span>
+            </div>
+            <Link
+              to="/budgets"
+              className="btn btn-secondary"
+              style={{ padding: '7px 14px', fontSize: '0.83rem', textDecoration: 'none' }}
+            >
+              Manage Budget <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {metrics.budgetSummary.map((bucket) => {
+              const pct = bucket.allocated > 0 ? Math.round((bucket.used / bucket.allocated) * 100) : 0;
+              const barWidth = Math.min(100, Math.max(0, pct));
+              const isOver = !bucket.isSavings && bucket.allocated > 0 && bucket.used > bucket.allocated;
+
+              return (
+                <div
+                  key={bucket.id}
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: '12px',
+                    background: 'var(--bg-card-subtle)',
+                    border: '1px solid var(--border-color)'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                      <span
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '8px',
+                          background: bucket.bg,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: bucket.color
+                        }}
+                      >
+                        {bucket.id === 'savings' ? <PiggyBank size={15} /> : bucket.id === 'needs' ? <Home size={15} /> : <ShoppingCart size={15} />}
+                      </span>
+                      <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                        {bucket.label}
+                      </strong>
+                    </div>
+
+                    <div className="font-numeric" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <strong style={{ color: isOver ? 'var(--error)' : 'var(--text-primary)' }}>
+                        {formatCurrency(bucket.used, 0)}
+                      </strong>{' '}
+                      / {formatCurrency(bucket.allocated, 0)}
+                      {bucket.allocated > 0 && (
+                        <span style={{ marginLeft: '8px', fontWeight: 700, color: isOver ? 'var(--error)' : bucket.color }}>
+                          ({pct}%)
                         </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{ width: '100%', height: '7px', backgroundColor: 'var(--progress-track)', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        width: `${barWidth}%`,
+                        height: '100%',
+                        borderRadius: '999px',
+                        backgroundColor: isOver ? 'var(--error)' : bucket.color,
+                        transition: 'width 0.35s ease'
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Recent Transactions (5 Most Recent) */}
+        <div className="glass glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Recent Transactions
+              </h3>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Latest {Math.min(5, metrics.recentTransactions.length)} of {transactions.length} recorded
+              </span>
+            </div>
+            <Link
+              to="/transactions"
+              className="btn btn-secondary"
+              style={{ padding: '7px 14px', fontSize: '0.83rem', textDecoration: 'none' }}
+            >
+              View All <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          {metrics.recentTransactions.length === 0 ? (
+            <div style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '36px 16px',
+              textAlign: 'center',
+              border: '1px dashed var(--border-color)',
+              borderRadius: '12px'
+            }}>
+              <Receipt size={38} color="var(--gold-text)" style={{ opacity: 0.45, marginBottom: '10px' }} />
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                No transactions recorded yet.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {metrics.recentTransactions.map((t) => {
+                const isIncome = t.type === 'income';
+                const Icon = getCategoryIcon(t.category, t.type);
+
+                return (
+                  <div
+                    key={t.id}
+                    className="transaction-card-row"
+                    style={{ padding: '12px 14px' }}
+                  >
+                    <div className="transaction-left">
+                      <div
+                        className="transaction-icon-box"
+                        style={{
+                          width: '38px',
+                          height: '38px',
+                          background: isIncome ? 'var(--income-soft)' : 'var(--expense-soft)',
+                          border: `1px solid ${isIncome ? 'var(--income-border)' : 'var(--expense-border)'}`
+                        }}
+                      >
+                        <Icon size={17} color={isIncome ? 'var(--income)' : 'var(--expense)'} />
+                      </div>
+                      <div className="transaction-details">
+                        <div className="transaction-name">{t.description || t.category}</div>
+                        <div className="transaction-meta-text">
+                          {formatDateDisplay(t.date)} • {t.category}
+                        </div>
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                      <div style={{ 
-                        fontWeight: '700', 
-                        fontSize: '0.98rem', 
-                        color: isIncome ? 'var(--income)' : 'var(--expense)',
-                        textAlign: 'right',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {isIncome ? '+' : '-'} {formatCurrency(t.amount)}
+                    <div className="transaction-right" style={{ gap: '10px' }}>
+                      <div
+                        className="transaction-amount-value font-numeric"
+                        style={{ color: isIncome ? 'var(--income)' : 'var(--expense)' }}
+                      >
+                        {isIncome ? '+' : '-'}
+                        {formatCurrency(t.amount)}
                       </div>
                       <button
+                        type="button"
+                        className="transaction-delete-btn"
                         onClick={() => handleDeleteTransaction(t.id)}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--danger)',
-                          cursor: 'pointer',
-                          padding: '6px',
-                          borderRadius: '6px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          opacity: 0.7,
-                          transition: 'all 0.2s'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.opacity = '1';
-                          e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.opacity = '0.7';
-                          e.currentTarget.style.backgroundColor = 'transparent';
-                        }}
                         title="Delete transaction"
                         aria-label="Delete transaction"
                       >
@@ -934,274 +1219,6 @@ export default function Dashboard() {
                   </div>
                 );
               })}
-            </div>
-          )}
-        </div>
-
-        {/* Spending Overview Section - Matching Target Design */}
-        <div 
-          className="glass glass-card flex flex-col" 
-          style={{ 
-            minHeight: '420px',
-            backgroundColor: 'var(--bg-card-subtle)',
-            border: '1px solid var(--border-color)',
-            padding: '24px 22px'
-          }}
-        >
-          {/* Header with Title and Period Filter */}
-          <div className="flex justify-between items-center mb-6" style={{ width: '100%', gap: '12px', flexWrap: 'nowrap' }}>
-            <h3 
-              style={{ 
-                margin: 0, 
-                fontSize: '1.2rem', 
-                fontWeight: 700, 
-                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-                letterSpacing: '-0.02em',
-                color: 'var(--text-primary)',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              Spending Overview
-            </h3>
-
-            {/* Styled Period Dropdown */}
-            <div ref={periodDropdownRef} style={{ position: 'relative', flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() => setIsPeriodDropdownOpen(!isPeriodDropdownOpen)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-primary)',
-                  fontSize: '0.98rem',
-                  fontWeight: 600,
-                  fontFamily: "'Playfair Display', 'DM Serif Display', Georgia, serif",
-                  cursor: 'pointer',
-                  padding: '4px 8px',
-                  borderRadius: '6px',
-                  whiteSpace: 'nowrap',
-                  transition: 'background 0.2s ease, opacity 0.2s ease'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-              >
-                <span>{currentPeriodLabel}</span>
-                <ChevronDown 
-                  size={16} 
-                  style={{ 
-                    transition: 'transform 0.2s ease', 
-                    transform: isPeriodDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' 
-                  }} 
-                />
-              </button>
-
-              {isPeriodDropdownOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 6px)',
-                    right: 0,
-                    backgroundColor: '#181A22',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '10px',
-                    boxShadow: 'var(--shadow-card)',
-                    zIndex: 50,
-                    minWidth: '140px',
-                    overflow: 'hidden',
-                    padding: '4px 0'
-                  }}
-                >
-                  {PERIOD_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => {
-                        setSelectedPeriod(opt.key);
-                        setIsPeriodDropdownOpen(false);
-                      }}
-                      style={{
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '9px 14px',
-                        background: selectedPeriod === opt.key ? 'rgba(244, 206, 100, 0.15)' : 'transparent',
-                        color: selectedPeriod === opt.key ? '#F4CE64' : 'var(--text-primary)',
-                        fontWeight: selectedPeriod === opt.key ? 600 : 400,
-                        border: 'none',
-                        fontSize: '0.88rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        transition: 'background 0.15s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        if (selectedPeriod !== opt.key) {
-                          e.currentTarget.style.backgroundColor = 'var(--border-color)';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (selectedPeriod !== opt.key) {
-                          e.currentTarget.style.backgroundColor = 'transparent';
-                        }
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Content: Donut Chart on Left + Legend Breakdown on Right */}
-          {categoriesList.length === 0 || totalSpendingAmount <= 0 ? (
-            <div style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '40px 20px',
-              textAlign: 'center',
-              border: '1px dashed var(--border-color)',
-              borderRadius: '12px'
-            }}>
-              <PieChartIcon size={46} style={{ color: 'var(--gold-text)', opacity: 0.4, marginBottom: '14px' }} />
-              <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)', maxWidth: '280px', marginBottom: '14px' }}>
-                No expense data recorded for {currentPeriodLabel.toLowerCase()}.
-              </p>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="btn btn-secondary"
-                style={{ padding: '6px 16px', fontSize: '0.85rem', borderColor: 'var(--primary)', color: 'var(--primary)' }}
-              >
-                <Plus size={15} /> Add Expense
-              </button>
-            </div>
-          ) : (
-            <div 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'space-between', 
-                gap: '24px', 
-                flex: 1,
-                minWidth: 0,
-                width: '100%'
-              }}
-            >
-              {/* Left Column: Donut Chart with Center Total */}
-              <div 
-                style={{ 
-                  position: 'relative', 
-                  width: '170px', 
-                  height: '170px', 
-                  flexShrink: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                {renderDonutChart()}
-                <DonutCenterAmount amount={totalSpendingAmount} color="#F4CE64" />
-              </div>
-
-              {/* Right Column: Category Breakdown List with CSS Grid Columns */}
-              <div 
-                style={{ 
-                  flex: 1, 
-                  minWidth: 0, 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  gap: '12px', 
-                  maxHeight: '320px', 
-                  overflowY: 'auto', 
-                  paddingRight: '4px' 
-                }}
-              >
-                {categoriesList.map((item) => {
-                  const friendlyName = getCleanCategoryName(item.category);
-                  const isHovered = hoveredCategory === item.category;
-
-                  return (
-                    <div
-                      key={item.category}
-                      onMouseEnter={() => setHoveredCategory(item.category)}
-                      onMouseLeave={() => setHoveredCategory(null)}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 1fr) auto auto',
-                        alignItems: 'center',
-                        gap: '12px',
-                        padding: '4px 6px',
-                        borderRadius: '6px',
-                        transition: 'background 0.2s ease, opacity 0.2s ease',
-                        backgroundColor: isHovered ? 'var(--border-color)' : 'transparent',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {/* Column 1: Bullet & Category Name */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, overflow: 'hidden' }}>
-                        <span 
-                          style={{ 
-                            width: '8px', 
-                            height: '8px', 
-                            borderRadius: '50%', 
-                            backgroundColor: item.color, 
-                            flexShrink: 0,
-                            boxShadow: `0 0 6px ${item.color}88`
-                          }} 
-                        />
-                        <span 
-                          style={{ 
-                            color: 'var(--text-primary)', 
-                            fontSize: '0.95rem', 
-                            fontWeight: 500,
-                            whiteSpace: 'nowrap', 
-                            overflow: 'hidden', 
-                            textOverflow: 'ellipsis' 
-                          }}
-                          title={friendlyName}
-                        >
-                          {friendlyName}
-                        </span>
-                      </div>
-
-                      {/* Column 2: Percentage */}
-                      <span 
-                        style={{ 
-                          color: 'var(--text-primary)', 
-                          fontSize: '0.95rem', 
-                          fontWeight: 700, 
-                          minWidth: '38px', 
-                          textAlign: 'right',
-                          paddingLeft: '4px'
-                        }}
-                      >
-                        {item.percent}%
-                      </span>
-
-                      {/* Column 3: Amount */}
-                      <span 
-                        style={{ 
-                          color: 'var(--text-primary)', 
-                          fontSize: '0.95rem', 
-                          fontWeight: 600, 
-                          textAlign: 'right',
-                          whiteSpace: 'nowrap',
-                          paddingLeft: '6px'
-                        }}
-                        title={formatCurrency(item.amount)}
-                      >
-                        {formatCurrency(item.amount)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           )}
         </div>
@@ -1216,89 +1233,57 @@ export default function Dashboard() {
 
       {/* Edit Monthly Income Modal */}
       {incomeModalOpen && (
-        <div 
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.78)',
-            backdropFilter: 'blur(8px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '20px'
-          }}
+        <div
+          className="modal-overlay"
           onClick={() => setIncomeModalOpen(false)}
         >
-          <div 
-            className="glass-card animate-scale-up"
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid rgba(212, 157, 79, 0.28)',
-              borderRadius: '16px',
-              width: '100%',
-              maxWidth: '440px',
-              padding: '28px',
-              boxShadow: 'var(--shadow-card)',
-              position: 'relative'
-            }}
+          <div
+            className="modal-content"
+            style={{ width: '100%', maxWidth: '440px', padding: '24px' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  background: 'rgba(34, 197, 94, 0.12)',
-                  border: '1px solid #22C55E',
+                  background: 'var(--income-soft)',
+                  border: '1px solid var(--income-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
-                  <ArrowDownLeft size={18} color="#22C55E" />
+                  <ArrowDownLeft size={18} color="var(--income)" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>Edit Monthly Income</h3>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Update your baseline monthly budget income</p>
+                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    Edit Monthly Income
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Update income for {selectedMonthLabel}
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIncomeModalOpen(false)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  padding: '4px',
-                  borderRadius: '6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
+                className="transaction-action-btn"
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSaveIncome}>
-              <div style={{ marginBottom: '20px' }}>
+              <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
                   Monthly Income Amount (₹)
                 </label>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                  <span style={{
-                    position: 'absolute',
-                    left: '14px',
-                    color: 'var(--primary-gold)',
-                    fontWeight: 700,
-                    fontSize: '1.1rem'
-                  }}>₹</span>
+                  <span style={{ position: 'absolute', left: '14px', color: 'var(--gold-text)', fontWeight: 700, fontSize: '1.05rem' }}>
+                    ₹
+                  </span>
                   <input
                     type="number"
                     min="0"
@@ -1308,26 +1293,14 @@ export default function Dashboard() {
                     placeholder="e.g. 30000"
                     autoFocus
                     required
-                    style={{
-                      width: '100%',
-                      backgroundColor: 'var(--bg-muted)',
-                      border: '1px solid rgba(212, 157, 79, 0.35)',
-                      borderRadius: '10px',
-                      padding: '12px 14px 12px 34px',
-                      color: 'var(--text-primary)',
-                      fontSize: '1.15rem',
-                      fontWeight: 600,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ paddingLeft: '34px', fontSize: '1.05rem', fontWeight: 600 }}
                   />
                 </div>
               </div>
 
-              {/* Quick Presets */}
-              <div style={{ marginBottom: '24px' }}>
+              <div style={{ marginBottom: '22px' }}>
                 <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 500 }}>
-                  Quick select presets:
+                  Quick select:
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {[20000, 30000, 50000, 75000, 100000].map((preset) => (
@@ -1336,15 +1309,14 @@ export default function Dashboard() {
                       type="button"
                       onClick={() => setIncomeInput(preset.toString())}
                       style={{
-                        background: incomeInput === preset.toString() ? 'rgba(212, 157, 79, 0.25)' : 'var(--border-color)',
-                        border: incomeInput === preset.toString() ? '1px solid var(--primary-gold)' : '1px solid var(--border-color)',
+                        background: incomeInput === preset.toString() ? 'var(--gold-soft)' : 'var(--bg-muted)',
+                        border: `1px solid ${incomeInput === preset.toString() ? 'var(--gold)' : 'var(--border-color)'}`,
                         borderRadius: '6px',
-                        color: incomeInput === preset.toString() ? 'var(--primary-gold)' : '#CBD5E1',
-                        padding: '4px 10px',
-                        fontSize: '0.75rem',
+                        color: incomeInput === preset.toString() ? 'var(--gold-text)' : 'var(--text-secondary)',
+                        padding: '5px 10px',
+                        fontSize: '0.76rem',
                         fontWeight: 600,
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease'
+                        cursor: 'pointer'
                       }}
                     >
                       ₹{preset.toLocaleString('en-IN')}
@@ -1353,30 +1325,11 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  onClick={() => setIncomeModalOpen(false)}
-                  className="btn btn-secondary"
-                  style={{ padding: '10px 18px', fontSize: '0.9rem' }}
-                >
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button type="button" onClick={() => setIncomeModalOpen(false)} className="btn btn-secondary">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{
-                    padding: '10px 22px',
-                    fontSize: '0.9rem',
-                    fontWeight: 700,
-                    background: 'linear-gradient(135deg, #F4CE64 0%, #D49D4F 100%)',
-                    color: 'var(--gold-btn-text)',
-                    border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer'
-                  }}
-                >
+                <button type="submit" className="btn btn-primary">
                   Save Income
                 </button>
               </div>
@@ -1385,39 +1338,44 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* AI INCOME & BUDGET PLANNER MODAL */}
+      {/* Monthly Income Advisor Modal */}
       <AiIncomeBudgetModal
         isOpen={aiBudgetModalOpen}
         onClose={() => setAiBudgetModalOpen(false)}
-        initialIncome={financials.monthlyIncome > 0 ? financials.monthlyIncome : (budgetData?.monthlyIncome || 30000)}
+        yearMonth={selectedYearMonth}
+        monthLabel={selectedMonthLabel}
+        recordedIncome={metrics.monthIncome}
+        hasRecordedIncome={metrics.monthIncome > 0}
+        initialIncome={metrics.monthIncome}
         onApplySuccess={handleAiPlanSuccess}
+        triggerRef={aiPlannerBtnRef}
       />
 
-      {/* AI SUCCESS TOAST */}
+      {/* Toast Notification */}
       {aiToastMessage && (
         <div
           style={{
             position: 'fixed',
             bottom: '24px',
             right: '24px',
-            backgroundColor: '#0F131A',
-            border: '1px solid var(--primary-gold)',
-            borderRadius: '16px',
-            padding: '16px 20px',
-            boxShadow: 'var(--shadow-card)',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--gold)',
+            borderRadius: '14px',
+            padding: '14px 18px',
+            boxShadow: 'var(--shadow-dropdown)',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
+            gap: '10px',
             zIndex: 9999,
-            animation: 'fadeIn 0.3s ease'
+            animation: 'fadeIn 0.25s ease'
           }}
         >
-          <AiAdvisorLogo size="xs" state="active" glow={false} />
+          <Sparkles size={17} color="var(--gold-text)" />
           <div>
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
-              AI Budget Plan Applied!
+            <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
+              Budget Plan Applied
             </span>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0 }}>
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0 }}>
               {aiToastMessage}
             </p>
           </div>
